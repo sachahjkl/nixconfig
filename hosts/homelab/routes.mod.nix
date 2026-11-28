@@ -20,6 +20,7 @@
           "bao.sacha.house" = "100.106.51.80";
           ${config.services.containerRegistry.domain} = config.services.containerRegistry.address;
           "froment.software" = "82.66.185.90";
+          "workhorse.sacha.house" = "141.94.218.228";
         };
         acmeZoneNames = [
           "froment.software"
@@ -69,7 +70,8 @@
           dockerPort = 80;
         };
 
-        "cache.homelab.sacha.house" = {
+        "cache.froment.software" = {
+          aliases = ["cache.homelab.sacha.house"];
           upstreamHost = "127.0.0.1";
           upstreamPort = 5000;
           maxRequestBodyBytes = 134217728;

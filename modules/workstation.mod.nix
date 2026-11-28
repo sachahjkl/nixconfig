@@ -40,6 +40,16 @@
     nix = {
       buildMachines = [
         {
+          hostName = "workhorse.sacha.house";
+          maxJobs = 16;
+          protocol = "ssh-ng";
+          speedFactor = 4;
+          sshKey = "${config.homeDirectory}/.ssh/far-from-home";
+          sshUser = "sacha";
+          system = "x86_64-linux";
+          supportedFeatures = ["benchmark" "big-parallel" "kvm" "nixos-test"];
+        }
+        {
           hostName = "homelab";
           maxJobs = 8;
           protocol = "ssh-ng";
@@ -57,8 +67,13 @@
       daemonIOSchedClass = "idle";
     };
 
-    # The Nix daemon connects to the build machine as root, and /root is not persistent.
-    # Declare the Tailscale SSH host key of homelab so that root can verify it.
+    # The Nix daemon connects to the build machines as root, and /root is not persistent.
+    # Declare their SSH host keys so that root can verify them.
+    programs.ssh.knownHosts.workhorse = {
+      hostNames = ["workhorse" "workhorse.sacha.house" "workhorse.panthera-python.ts.net" "141.94.218.228"];
+      publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGw7MZtyg2YWvJeNKYIE+5AdT+wRd83dSaIpIMePxc9g";
+    };
+
     programs.ssh.knownHosts.homelab = {
       hostNames = ["homelab" "homelab.panthera-python.ts.net" "100.106.51.80"];
       publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM+2UxmrXUSQ6n+7g9TxNeE1+jMyaeSl/ykFJvvSYRPl";

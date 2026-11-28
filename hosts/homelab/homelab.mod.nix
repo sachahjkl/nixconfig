@@ -153,6 +153,7 @@ lib.systems.nixosSystem "homelab" {
         enable = true;
         sopsFile = self + /secrets/homelab.yaml;
         snapshotDir = "/data/Backups/niks3";
+        githubActionsOwners = ["sachahjkl"];
         s3 = {
           endpoint = "s3.eu-paris.megas4.com";
           bucket = "homelab-nix-cache";

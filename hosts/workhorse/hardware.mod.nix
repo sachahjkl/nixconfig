@@ -21,11 +21,20 @@ _: {
     systemd.network = {
       wait-online.enable = true;
       networks."10-wan" = {
-        # Match physical Ethernet NICs on OVH bare metal, never Docker bridges, veths, or ts0.
-        matchConfig.Name = "en*";
+        # Match the OVH public interface by MAC, never Docker bridges, veths, or ts0.
+        matchConfig.MACAddress = "d8:5e:d3:61:b7:88";
+        address = [
+          "2001:41d0:306:ae4::1/64"
+        ];
+        routes = [
+          {
+            Gateway = "2001:41d0:306:aff:ff:ff:ff:ff";
+            GatewayOnLink = true;
+          }
+        ];
         networkConfig = {
-          DHCP = "yes";
-          IPv6AcceptRA = true;
+          DHCP = "ipv4";
+          IPv6AcceptRA = false;
         };
         linkConfig.RequiredForOnline = "routable";
       };

@@ -5,11 +5,9 @@ _: {
         # Disko formats disks in alphabetical order. Keep the unformatted Btrfs
         # member partition on nvme0 and create the multi-device Btrfs RAID0/RAID1
         # array on nvme1 once both partitions exist.
-        # Replace /dev/nvme0n1 and /dev/nvme1n1 with exact /dev/disk/by-id/... paths
-        # from OVH rescue mode before running nixos-anywhere.
         nvme0 = {
           type = "disk";
-          device = "/dev/nvme0n1";
+          device = "/dev/disk/by-id/nvme-SAMSUNG_MZVL2512HCJQ-00B07_S63CNF0T307990";
           content = {
             type = "gpt";
             partitions = {
@@ -46,7 +44,7 @@ _: {
 
         nvme1 = {
           type = "disk";
-          device = "/dev/nvme1n1";
+          device = "/dev/disk/by-id/nvme-SAMSUNG_MZVL2512HCJQ-00B07_S63CNX0T123235";
           content = {
             type = "gpt";
             partitions = {
@@ -80,7 +78,7 @@ _: {
                     "raid0"
                     "-m"
                     "raid1"
-                    "/dev/disk/by-partlabel/workhorse-btrfs-0"
+                    "/dev/disk/by-partlabel/disk-nvme0-workhorse-btrfs-0"
                   ];
                   subvolumes = {
                     "/persist" = {

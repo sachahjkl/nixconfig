@@ -45,8 +45,15 @@
 
       cacheUrl = lib.mkOption {
         type = lib.types.str;
-        default = "https://cache.homelab.sacha.house";
+        default = "https://cache.froment.software";
         description = "Public URL advertised on the landing page and cache config.";
+      };
+
+      githubActionsOwners = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [];
+        example = ["sachahjkl"];
+        description = "GitHub owners whose Actions workflows may push with an OIDC token (Mic92/niks3-action).";
       };
 
       priority = lib.mkOption {
@@ -196,6 +203,15 @@
           gc = {
             inherit (cfg.gc) enable olderThan failedUploadsOlderThan schedule;
           };
+
+          # Fork pull requests receive no OIDC token, so only workflows of these owners push.
+          oidc.providers = lib.mkIf (cfg.githubActionsOwners != []) {
+            github = {
+              issuer = "https://token.actions.githubusercontent.com";
+              audience = cfg.cacheUrl;
+              boundClaims.repository_owner = cfg.githubActionsOwners;
+            };
+          };
         };
 
         services.niks3-auto-upload = lib.mkIf cfg.autoUpload.enable {
@@ -268,7 +284,7 @@
 
       serverUrl = lib.mkOption {
         type = lib.types.str;
-        default = "https://cache.homelab.sacha.house";
+        default = "https://cache.froment.software";
         description = "niks3 server URL receiving build uploads.";
       };
 

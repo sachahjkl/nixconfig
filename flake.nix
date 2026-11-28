@@ -8,7 +8,7 @@
       "nix-command"
     ];
     extra-substituters = [
-      "https://cache.homelab.sacha.house"
+      "https://cache.froment.software"
       "https://cache.numtide.com"
       "https://nix-community.cachix.org"
       "https://sachahjkl.cachix.org"

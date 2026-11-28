@@ -114,6 +114,7 @@
                 IdentityFile ~/.ssh/far-from-home
 
               Host workhorse
+                HostName workhorse.sacha.house
                 User ${config.userName}
                 IdentitiesOnly yes
                 IdentityFile ~/.ssh/far-from-home
