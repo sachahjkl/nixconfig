@@ -1,115 +1,250 @@
-{self, ...}: {
+{
+  inputs,
+  self,
+  ...
+}: {
   flake.nixosModules.nixCache = {
     config,
     lib,
+    options,
     pkgs,
     ...
   }: let
-    dashboardPage = builtins.path {
-      path = ./nix-cache/dashboard.html;
-      name = "nix-cache-dashboard.html";
-    };
-    dashboardFiles = pkgs.runCommand "nix-cache-dashboard" {} ''
-      install -Dm444 ${dashboardPage} $out/index.html
-    '';
-    dashboardRoot = "/run/nix-cache-dashboard";
-    secretName = "nix-cache/signing-key";
     cfg = config.services.nixCache;
+    niks3Pkgs = inputs.niks3.packages.${pkgs.stdenv.hostPlatform.system};
+    hasPersistDirs = lib.hasAttrByPath ["persist" "system" "directories"] options;
+
+    signingKeySecret = "nix-cache/signing-key";
+    apiTokenSecret = "nix-cache/api-token";
+    s3AccessKeySecret = "nix-cache/s3-access-key";
+    s3SecretKeySecret = "nix-cache/s3-secret-key";
+
+    niks3Secret = sopsKey: {
+      inherit (cfg) sopsFile;
+      key = sopsKey;
+      owner = "niks3";
+      group = "niks3";
+      mode = "0400";
+      restartUnits = ["niks3.service"];
+    };
   in {
-    imports = [self.nixosModules.sops];
+    imports = [
+      self.nixosModules.sops
+      inputs.niks3.nixosModules.niks3
+      inputs.niks3.nixosModules.niks3-auto-upload
+    ];
 
     options.services.nixCache = {
-      enable = lib.mkEnableOption "Nix binary cache";
+      enable = lib.mkEnableOption "S3-backed Nix binary cache (niks3)";
 
-      signingKeySopsFile = lib.mkOption {
+      httpAddr = lib.mkOption {
+        type = lib.types.str;
+        default = "127.0.0.1:5000";
+        description = "Loopback HTTP address for niks3-server behind the reverse proxy.";
+      };
+
+      cacheUrl = lib.mkOption {
+        type = lib.types.str;
+        default = "https://cache.homelab.sacha.house";
+        description = "Public URL advertised on the landing page and cache config.";
+      };
+
+      priority = lib.mkOption {
+        type = lib.types.int;
+        default = 41;
+        description = "Priority in nix-cache-info. Values above 40 sort after cache.nixos.org.";
+      };
+
+      readRedirectTTL = lib.mkOption {
+        type = lib.types.str;
+        default = "15m";
+        description = "Lifetime of presigned S3 URLs returned in 307 redirects for NAR downloads.";
+      };
+
+      sopsFile = lib.mkOption {
         type = lib.types.path;
-        description = "SOPS file containing the Nix cache signing key.";
+        description = "SOPS file containing the signing key, API token, and S3 credentials.";
       };
 
       signingKeySopsKey = lib.mkOption {
         type = lib.types.str;
-        default = secretName;
+        default = signingKeySecret;
         description = "Key of the Nix cache signing key in the SOPS file.";
       };
-    };
 
-    config = lib.mkIf cfg.enable {
-      sops.secrets.${secretName} = {
-        sopsFile = cfg.signingKeySopsFile;
-        key = cfg.signingKeySopsKey;
-        owner = "root";
-        group = "root";
-        mode = "0400";
+      apiTokenSopsKey = lib.mkOption {
+        type = lib.types.str;
+        default = apiTokenSecret;
+        description = "Key of the niks3 API token (>= 36 characters) in the SOPS file.";
       };
 
-      services.nix-serve = {
-        enable = true;
-        bindAddress = "127.0.0.1";
-        package = pkgs.nix-serve-ng;
-        port = 5000;
-        secretKeyFile = config.sops.secrets.${secretName}.path;
-      };
-
-      systemd = {
-        services.nix-cache-dashboard = {
-          description = "Update the Nix cache dashboard status";
-          after = ["nix-serve.service"];
-          wantedBy = ["multi-user.target"];
-          path = [pkgs.coreutils pkgs.jq pkgs.systemd];
-          serviceConfig.Type = "oneshot";
-          script = ''
-            set -euo pipefail
-            install -d -m 0755 ${dashboardRoot}
-            ln -sfn ${dashboardFiles}/index.html ${dashboardRoot}/index.html
-
-            read -r total used available percent < <(
-              df --block-size=1 --output=size,used,avail,pcent /nix | tail -n 1
-            )
-            service_status="$(systemctl is-active nix-serve.service || true)"
-
-            jq -n \
-              --arg service "$service_status" \
-              --arg usedPercent "$percent" \
-              --arg updatedAt "$(date --iso-8601=seconds)" \
-              --argjson totalBytes "$total" \
-              --argjson usedBytes "$used" \
-              --argjson availableBytes "$available" \
-              '{
-                $service,
-                $usedPercent,
-                $updatedAt,
-                $totalBytes,
-                $usedBytes,
-                $availableBytes
-              }' > ${dashboardRoot}/status.json.tmp
-
-            chmod 0644 ${dashboardRoot}/status.json.tmp
-            mv ${dashboardRoot}/status.json.tmp ${dashboardRoot}/status.json
-          '';
+      s3 = {
+        endpoint = lib.mkOption {
+          type = lib.types.str;
+          example = "s3.eu-paris.megas4.com";
+          description = "S3-compatible endpoint hostname.";
         };
 
-        services.nix-cache-dashboard-server = {
-          description = "Serve the Nix cache dashboard to Traefik";
-          requires = ["nix-cache-dashboard.service"];
-          after = ["nix-cache-dashboard.service"];
-          wantedBy = ["multi-user.target"];
-          serviceConfig = {
-            DynamicUser = true;
-            ExecStart = "${pkgs.python3}/bin/python -m http.server 5001 --bind 127.0.0.1 --directory ${dashboardRoot}";
-            Restart = "on-failure";
+        bucket = lib.mkOption {
+          type = lib.types.str;
+          example = "homelab-nix-cache";
+          description = "Dedicated S3 bucket storing the Nix binary cache.";
+        };
+
+        region = lib.mkOption {
+          type = lib.types.str;
+          default = "eu-paris";
+          description = "S3 region used for request signing.";
+        };
+
+        bucketLookup = lib.mkOption {
+          type = lib.types.enum ["auto" "dns" "path"];
+          default = "path";
+          description = "S3 addressing style.";
+        };
+
+        accessKeySopsKey = lib.mkOption {
+          type = lib.types.str;
+          default = s3AccessKeySecret;
+          description = "Key of the S3 access key in the SOPS file.";
+        };
+
+        secretKeySopsKey = lib.mkOption {
+          type = lib.types.str;
+          default = s3SecretKeySecret;
+          description = "Key of the S3 secret key in the SOPS file.";
+        };
+      };
+
+      autoUpload.enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Upload local Nix builds automatically via post-build-hook.";
+      };
+
+      gc = {
+        enable = lib.mkOption {
+          type = lib.types.bool;
+          default = true;
+          description = "Run periodic garbage collection of expired closures in S3.";
+        };
+
+        olderThan = lib.mkOption {
+          type = lib.types.str;
+          default = "720h";
+          description = "Closure age threshold before garbage collection (Go duration).";
+        };
+
+        failedUploadsOlderThan = lib.mkOption {
+          type = lib.types.str;
+          default = "6h";
+          description = "Age threshold before cleaning up incomplete uploads (Go duration).";
+        };
+
+        schedule = lib.mkOption {
+          type = lib.types.str;
+          default = "daily";
+          description = "Systemd calendar schedule for garbage collection.";
+        };
+      };
+
+      snapshotDir = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        example = "/data/Backups/niks3";
+        description = "Optional directory receiving a consistent pg_dump before Restic runs.";
+      };
+    };
+
+    config = lib.mkIf cfg.enable (lib.mkMerge [
+      {
+        environment.systemPackages = [niks3Pkgs.niks3];
+
+        sops.secrets = {
+          ${signingKeySecret} = niks3Secret cfg.signingKeySopsKey;
+          ${apiTokenSecret} = niks3Secret cfg.apiTokenSopsKey;
+          ${s3AccessKeySecret} = niks3Secret cfg.s3.accessKeySopsKey;
+          ${s3SecretKeySecret} = niks3Secret cfg.s3.secretKeySopsKey;
+        };
+
+        services.niks3 = {
+          enable = true;
+          package = niks3Pkgs.niks3;
+          serverPackage = niks3Pkgs.niks3-server;
+          inherit (cfg) httpAddr cacheUrl priority;
+          # MEGA S4 does not implement S3 bucket lifecycle configuration APIs;
+          # niks3 gc cleans failed uploads instead.
+          abortIncompleteUploadsDays = 0;
+
+          database.createLocally = true;
+
+          s3 = {
+            inherit (cfg.s3) endpoint bucket region bucketLookup;
+            useSSL = true;
+            accessKeyFile = config.sops.secrets.${s3AccessKeySecret}.path;
+            secretKeyFile = config.sops.secrets.${s3SecretKeySecret}.path;
+          };
+
+          apiTokenFile = config.sops.secrets.${apiTokenSecret}.path;
+          signKeyFiles = [config.sops.secrets.${signingKeySecret}.path];
+
+          readProxy = {
+            enable = true;
+            redirectTTL = cfg.readRedirectTTL;
+          };
+
+          gc = {
+            inherit (cfg.gc) enable olderThan failedUploadsOlderThan schedule;
           };
         };
 
-        timers.nix-cache-dashboard = {
-          description = "Refresh the Nix cache dashboard status";
-          wantedBy = ["timers.target"];
-          timerConfig = {
-            OnBootSec = "1min";
-            OnUnitActiveSec = "5min";
-            Unit = "nix-cache-dashboard.service";
+        services.niks3-auto-upload = lib.mkIf cfg.autoUpload.enable {
+          enable = true;
+          package = niks3Pkgs.niks3-hook;
+          serverUrl = "http://${cfg.httpAddr}";
+          authTokenFile = config.sops.secrets.${apiTokenSecret}.path;
+        };
+      }
+
+      (lib.optionalAttrs hasPersistDirs {
+        persist.system.directories = ["/var/lib/postgresql"];
+      })
+
+      (lib.mkIf (cfg.snapshotDir != null) {
+        systemd = {
+          tmpfiles.rules = [
+            "d ${cfg.snapshotDir} 0700 postgres postgres -"
+          ];
+
+          services.niks3-db-snapshot = {
+            description = "Save a consistent PostgreSQL dump of the niks3 database";
+            requires = ["postgresql.service"];
+            after = ["postgresql.service"];
+            unitConfig.RequiresMountsFor = [cfg.snapshotDir];
+            serviceConfig = {
+              Type = "oneshot";
+              User = "postgres";
+              Group = "postgres";
+              # /data/Backups is 2770 root:users on the homelab; join users to traverse it.
+              SupplementaryGroups = ["users"];
+              UMask = "0077";
+              NoNewPrivileges = true;
+              PrivateTmp = true;
+              ProtectSystem = "strict";
+              ProtectHome = true;
+              ReadWritePaths = [cfg.snapshotDir];
+            };
+            script = ''
+              set -euo pipefail
+              target=${lib.escapeShellArg cfg.snapshotDir}/niks3.dump
+              partial="$target.partial"
+              rm -f "$partial"
+              ${config.services.postgresql.package}/bin/pg_dump --format=custom --file="$partial" niks3
+              mv -f "$partial" "$target"
+            '';
           };
         };
-      };
-    };
+      })
+    ]);
   };
 }

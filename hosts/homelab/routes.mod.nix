@@ -72,13 +72,7 @@
         "cache.homelab.sacha.house" = {
           upstreamHost = "127.0.0.1";
           upstreamPort = 5000;
-          pathRoutes = [
-            {
-              rule = "Path(`/`) || Path(`/status.json`)";
-              upstreamHost = "127.0.0.1";
-              upstreamPort = 5001;
-            }
-          ];
+          maxRequestBodyBytes = 134217728;
         };
 
         "cache.modus.systems" = {

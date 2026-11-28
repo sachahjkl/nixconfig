@@ -151,7 +151,13 @@ lib.systems.nixosSystem "homelab" {
 
       nixCache = {
         enable = true;
-        signingKeySopsFile = self + /secrets/homelab.yaml;
+        sopsFile = self + /secrets/homelab.yaml;
+        snapshotDir = "/data/Backups/niks3";
+        s3 = {
+          endpoint = "s3.eu-paris.megas4.com";
+          bucket = "homelab-nix-cache";
+          region = "eu-paris";
+        };
       };
 
       modusCache = {
@@ -182,6 +188,7 @@ lib.systems.nixosSystem "homelab" {
         paths = [
           "/persist/var/lib/sops-nix"
           "/data/Secrets"
+          "/data/Backups/niks3"
           "/data/Backups/openbao"
           "/data/Backups/sqlite"
           "/data/Services"
@@ -221,8 +228,8 @@ lib.systems.nixosSystem "homelab" {
     };
 
     systemd.services.restic-backup = {
-      requires = ["openbao-snapshot.service" "sqlite-snapshots.service"];
-      after = ["openbao-snapshot.service" "sqlite-snapshots.service"];
+      requires = ["niks3-db-snapshot.service" "openbao-snapshot.service" "sqlite-snapshots.service"];
+      after = ["niks3-db-snapshot.service" "openbao-snapshot.service" "sqlite-snapshots.service"];
     };
 
     system.autoUpgrade = {

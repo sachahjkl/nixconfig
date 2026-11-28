@@ -169,6 +169,12 @@ url = "github:cmspam/mt7927-nixos"
 [inputs.mt7927.follows]
 nixpkgs = "nixpkgs"
 
+[inputs.niks3]
+url = "github:Mic92/niks3"
+
+[inputs.niks3.follows]
+nixpkgs = "nixpkgs"
+
 [inputs.nix-index-database]
 url = "github:Mic92/nix-index-database"
 
