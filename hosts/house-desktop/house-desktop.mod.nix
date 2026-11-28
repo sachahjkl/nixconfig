@@ -36,6 +36,10 @@ lib.systems.nixosSystem "house-desktop" {
 
     rex.server.enable = true;
 
+    # The OpenCode sessions and the browse relay of the agents run on workhorse
+    # (docs/md/workhorse.md). A server here would wake old copies of the sessions.
+    opencode.session.enable = false;
+
     gaming.steam.gamescopeSession.enable = true;
     gaming.streaming.sunshine = {
       enable = true;

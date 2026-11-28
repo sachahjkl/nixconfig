@@ -36,7 +36,7 @@
     network.tailscale.sopsSecretName = lib.mkDefault "tailscale/user-authkey";
 
     # The OpenCode server starts with the session.
-    opencode.session.enable = true;
+    opencode.session.enable = lib.mkDefault true;
 
     nix = {
       buildMachines = [
