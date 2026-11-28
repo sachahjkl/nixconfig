@@ -177,9 +177,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/inspecteur",
     "ref": "HEAD",
-    "rev": "1aa5205cfbd563802379113ed64935883bf229b9",
-    "narHash": "sha256-v1lC+7Mkih/vBjUFNzIO3f7vWYxc48eKiFFQ4bM50Wc=",
-    "lastModified": 1795888333
+    "rev": "474441b1dc4041770dd3d322e5f07e7c213ece1e",
+    "narHash": "sha256-yHtAxzKyXFmVHaSNK3/sut2jJXYJHPGpwX+53NwrSmA=",
+    "lastModified": 1795888911
   },
   "llm-agents": {
     "type": "github",
@@ -256,9 +256,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/plume",
     "ref": "HEAD",
-    "rev": "ebeb7a1f1218a0df3338f7569aa429be307cb9c2",
-    "narHash": "sha256-htaUqhU+OSIAccyxfEBcmAhGpQRWXTiGSqme/UQ8iaA=",
-    "lastModified": 1795888329,
+    "rev": "6924761a0145ee7333bd87750fc89b3523e50e21",
+    "narHash": "sha256-QwbZFrkHNzio0kA4jNUVSMRXNruxxHh/ytOc3HUxldQ=",
+    "lastModified": 1795888757,
     "submodules": true
   },
   "preservation": {
