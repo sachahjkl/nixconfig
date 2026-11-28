@@ -132,6 +132,8 @@ lib.systems.nixosSystem "workhorse" {
     };
 
     # Publish opencode.server over Tailnet HTTPS (https://workhorse.panthera-python.ts.net).
+    # The serve rule lives in the tailscaled state: it waits for the node to log in, then
+    # sets the rule once. A simple service does not block a switch while Tailscale is logged out.
     systemd.services.workhorse-tailscale-serve = {
       description = "Expose OpenCode server over Tailscale Serve HTTPS";
       after = ["tailscaled.service" "opencode.service"];
@@ -139,14 +141,16 @@ lib.systems.nixosSystem "workhorse" {
       wantedBy = ["multi-user.target"];
       path = [pkgs.tailscale];
       serviceConfig = {
-        Type = "oneshot";
+        Type = "simple";
         RemainAfterExit = true;
         Restart = "on-failure";
-        RestartSec = 10;
+        RestartSec = 30;
       };
       script = ''
         set -euo pipefail
-        tailscale status >/dev/null
+        until tailscale status --peers=false >/dev/null 2>&1; do
+          sleep 30
+        done
         tailscale serve --bg --https=443 http://127.0.0.1:${toString config.opencode.server.port}
       '';
     };

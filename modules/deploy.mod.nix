@@ -25,7 +25,7 @@
       };
 
       workhorse = {
-        hostname = "workhorse";
+        hostname = "workhorse.sacha.house";
         sshUser = "deploy";
 
         profiles.system = {
