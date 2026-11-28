@@ -1,5 +1,17 @@
 {
   config.flake.lib.editors = {
+    plume = {
+      id = "plume";
+      command = "plume";
+      commandWithFile = "plume";
+      commandWithLine = "plume {file}:{line}";
+      commandWithLocation = "plume {file}:{line}:{column}";
+      watchCommand = "plume";
+      desktop = "default-editor.desktop";
+      icon = "plume";
+      needsTerminal = false;
+    };
+
     neovim = {
       id = "neovim";
       command = "nvim";

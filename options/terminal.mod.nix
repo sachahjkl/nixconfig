@@ -1,6 +1,17 @@
 {
   config.flake.lib = {
     terminals = {
+      ardoise = {
+        id = "ardoise";
+        command = "uwsm app -- ardoise";
+        commandWithShell = "ardoise run --";
+        desktop = "ardoise.desktop";
+        emulatorName = "ardoise";
+        openDirCommand = "ardoise new --dir %f";
+        scratchpadClass = "ardoise";
+        scratchpadClassFlag = "--class";
+      };
+
       ghostty = {
         id = "ghostty";
         command = "uwsm app -- ghostty +new-window";

@@ -22,7 +22,7 @@
     "nix-index-database": "github:Mic92/nix-index-database?rev=9bd074026d6db75b59aae8cd6071b5f2fe27a36c",
     "nixos-wsl": "github:nix-community/NixOS-WSL/main?rev=05721a428830972f025a8575b1a19c418d422d1b",
     "nixpkgs": "github:NixOS/nixpkgs/nixos-26.05?rev=ab5c18fdedfc8f9bbc9d773f10a540790e2787a7",
-    "papier": "git+https://github.com/sachahjkl/papier?submodules=1&rev=07d67321a1b2a8151f9544078d6c82a734025f39",
+    "papier": "git+https://github.com/sachahjkl/papier?submodules=1",
     "plume": "git+https://github.com/sachahjkl/plume",
     "preservation": "github:nix-community/preservation?rev=00be7f7dd1a11ae0605386f2272288de7cf33abe",
     "rex": "https://pkgs.superlogical.com/rex/nix/preview.tar.gz",
@@ -54,9 +54,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/cliche",
     "ref": "HEAD",
-    "rev": "13dc31847b658df6d1c21ffc97695550a63ef0e4",
-    "narHash": "sha256-jG3DByUcMHgWSt1jV9WfJnwysCy8HHMertzT1ui3Dgw=",
-    "lastModified": 1795807049
+    "rev": "6f02170b75b2a1b0a64132948bf3b5f8edd6720a",
+    "narHash": "sha256-TPTCWO1Ovapp5DeSSQkE1NuF9JHh/KhTJZsFuSqe1MM=",
+    "lastModified": 1795871203
   },
   "deploy-rs": {
     "type": "github",
@@ -103,9 +103,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/galerie",
     "ref": "HEAD",
-    "rev": "d1ea41ae0521ed964dab0d9bd6d14db800dbfe27",
-    "narHash": "sha256-1KiZipxSNwr20gDnklICb2/ieqRVUMCeTD8kp7EbnT8=",
-    "lastModified": 1795825647,
+    "rev": "1528dfad408842ee23d6989b39b2896bb7d183bd",
+    "narHash": "sha256-Jl2leuYy2/1H+8TM6+O82TJCy1emBAhn1bTId4gsz4Y=",
+    "lastModified": 1795876642,
     "submodules": true
   },
   "git-hooks": {
@@ -228,17 +228,17 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/papier",
     "ref": "HEAD",
-    "rev": "07d67321a1b2a8151f9544078d6c82a734025f39",
-    "narHash": "sha256-fFp6SwFKzNWaSFnIsHMR2d74y4jrqy/SH7KFOtOGDAQ=",
-    "lastModified": 1795287053
+    "rev": "d09dac315ee08accf52a8980e74cebb30f719190",
+    "narHash": "sha256-cBKld9A4J0QxvOAf1MXt8c24pLBq86UF5Sz280Nthug=",
+    "lastModified": 1795876995
   },
   "plume": {
     "type": "git",
     "url": "https://github.com/sachahjkl/plume",
     "ref": "HEAD",
-    "rev": "e839cdcef6e371a3d4000a6405be430c9fc8714e",
-    "narHash": "sha256-UfCP5XjsTk9saos9tv6NbhZunjn+sxsFRBRnz6jyo4A=",
-    "lastModified": 1795825617,
+    "rev": "60c13400d02f634f2386613766a96c5c5d4fac26",
+    "narHash": "sha256-9bsXBtjUqb19bYeahmmvQztC7hVoCCbhKRvKHW0lXow=",
+    "lastModified": 1795865117,
     "submodules": true
   },
   "preservation": {
@@ -287,9 +287,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/socle",
     "ref": "HEAD",
-    "rev": "6f22d4bafed53e85f2a3964722b3337a0f983649",
-    "narHash": "sha256-H67eEq3MIeBfsum+/nCn6FdQPkkkk7jFnWAcAAh1P8I=",
-    "lastModified": 1795825424
+    "rev": "8b6f48c6271750a7938bd979329ce5852b196265",
+    "narHash": "sha256-5zRf+zuaFoqoC6DNeKM5JRoMlKKYAVaCqZCehb02WWE=",
+    "lastModified": 1795869863
   },
   "sops-nix": {
     "type": "github",
