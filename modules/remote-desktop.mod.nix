@@ -7,7 +7,8 @@
   #   over HTTPS with a password. System services with no session needed:
   #   systemd listens on the port, and the first connection starts voxl, the
   #   display and XFCE. They stop 30 minutes after the last connection ends,
-  #   so XFCE does not run while nobody uses it.
+  #   so XFCE does not run while nobody uses it. With voxl.alwaysOn, the
+  #   display and XFCE run from boot instead, and only voxl starts on demand.
   # The passwords are SOPS secrets (secrets/shared.yaml, remote-desktop/*).
   flake.nixosModules.remoteDesktop = {
     config,
@@ -141,6 +142,7 @@
           default = [config.networking.hostName];
           description = "Host names voxl answers for besides IP addresses (--allowed-hosts), such as the Tailscale name.";
         };
+        alwaysOn = lib.mkEnableOption "keeping the virtual display and its XFCE desktop running from boot, for programs that must stay up when nobody watches (an agent's browser); voxl itself still starts on the first connection";
       };
     };
 
@@ -216,7 +218,8 @@
 
           voxl-display = {
             description = "The virtual X display of the voxl desktop";
-            unitConfig = onDemand;
+            unitConfig = lib.optionalAttrs (!cfg.voxl.alwaysOn) onDemand;
+            wantedBy = lib.optional cfg.voxl.alwaysOn "multi-user.target";
             serviceConfig =
               {
                 User = userName;
@@ -229,7 +232,8 @@
 
           voxl-desktop = {
             description = "The XFCE desktop of voxl";
-            unitConfig = onDemand;
+            unitConfig = lib.optionalAttrs (!cfg.voxl.alwaysOn) onDemand;
+            wantedBy = lib.optional cfg.voxl.alwaysOn "multi-user.target";
             bindsTo = ["voxl-display.service"];
             after = ["voxl-display.service"];
             environment = voxlEnvironment;

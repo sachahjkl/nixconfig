@@ -23,6 +23,8 @@ lib.systems.nixosSystem "workhorse" {
       self.nixosModules.containerHost
       self.nixosModules.nixCacheUploader
       self.nixosModules.modusCache
+      self.nixosModules.remoteDesktop
+      self.nixosModules.brave
       self.nixosModules.resticBackup
       self.nixosModules.workhorse-hardware
     ];
@@ -55,6 +57,59 @@ lib.systems.nixosSystem "workhorse" {
     };
 
     rex.server.enable = true;
+
+    # A desktop of its own for the agents' browser: XFCE on a virtual display from boot, Brave
+    # in it with the user's synced profile, and the browse relay that the extension and the
+    # browse MCP servers of OpenCode connect to. voxl shows the desktop in a browser on the
+    # tailnet, for a login or a captcha that only the user can do.
+    remoteDesktop.voxl = {
+      enable = true;
+      alwaysOn = true;
+      size = "1920x1080";
+      hostNames = ["workhorse" "workhorse.panthera-python.ts.net"];
+    };
+    apps.brave = {
+      enable = true;
+      passwordStore = "basic";
+    };
+    fonts.enableDefaultPackages = true;
+
+    systemd.services = {
+      voxl-brave = {
+        description = "Brave on the voxl desktop, for the agents";
+        wantedBy = ["multi-user.target"];
+        bindsTo = ["voxl-display.service"];
+        after = ["voxl-desktop.service"];
+        environment = {
+          DISPLAY = config.remoteDesktop.voxl.display;
+          HOME = config.homeDirectory;
+        };
+        serviceConfig = {
+          User = config.userName;
+          Group = "users";
+          ExecStart = "/run/current-system/sw/bin/brave --no-first-run --no-default-browser-check";
+          Restart = "always";
+          RestartSec = 5;
+        };
+      };
+
+      # browse updates itself in ~/.local/bin and exits for the new version: it comes back at once.
+      browse-relay = {
+        description = "browse relay, for the extension of the agents' Brave and the MCP servers of OpenCode";
+        wantedBy = ["multi-user.target"];
+        after = ["network.target"];
+        unitConfig.ConditionPathExists = "${config.homeDirectory}/.local/bin/browse";
+        environment.HOME = config.homeDirectory;
+        path = ["/run/current-system/sw"];
+        serviceConfig = {
+          User = config.userName;
+          Group = "users";
+          ExecStart = "${config.homeDirectory}/.local/bin/browse serve";
+          Restart = "always";
+          RestartSec = 2;
+        };
+      };
+    };
 
     # The user's OpenCode service: the terminal clients of workhorse attach to it, and Tailscale
     # Serve publishes it over Tailnet HTTPS. It listens on loopback only.

@@ -4,16 +4,26 @@ _: {
     lib,
     pkgs,
     ...
-  }: {
-    options.apps.brave.enable = lib.mkEnableOption "Brave browser";
+  }: let
+    cfg = config.apps.brave;
+  in {
+    options.apps.brave = {
+      enable = lib.mkEnableOption "Brave browser";
+      passwordStore = lib.mkOption {
+        type = lib.types.enum ["gnome-libsecret" "basic"];
+        default = "gnome-libsecret";
+        description = ''
+          Where Brave keeps the key of its encrypted profile data (cookies, logins). gnome-libsecret keeps
+          it in the desktop keyring, so the data survives a change of desktop session. basic keeps it in
+          the profile: a host where no one unlocks a keyring at boot, such as a server, still opens the profile.
+        '';
+      };
+    };
 
-    config = lib.mkIf config.apps.brave.enable {
+    config = lib.mkIf cfg.enable {
       environment.systemPackages = [
         (pkgs.brave.override {
-          # Keep Chromium's encrypted profile data on one secrets backend
-          # across sessions so cookies and logins survive the KDE -> Hyprland
-          # switch and future reboots.
-          commandLineArgs = "--password-store=gnome-libsecret";
+          commandLineArgs = "--password-store=${cfg.passwordStore}";
         })
       ];
       # The default browser.
