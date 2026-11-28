@@ -280,3 +280,11 @@ url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz"
 
 [inputs.rex.follows]
 nixpkgs = "nixpkgs"
+
+[inputs.ardoise]
+url = "git+https://github.com/sachahjkl/ardoise"
+submodules = true
+
+[inputs.ardoise.follows]
+git-hooks = "git-hooks"
+nixpkgs = "nixpkgs"

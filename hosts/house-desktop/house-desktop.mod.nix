@@ -11,6 +11,7 @@ lib.systems.nixosSystem "house-desktop" {
       self.nixosModules.hyprland
       self.nixosModules.papier
       self.nixosModules.feuille
+      self.nixosModules.ardoise
       self.nixosModules.galerie
       self.nixosModules.plume
       self.nixosModules.socle
@@ -70,7 +71,7 @@ lib.systems.nixosSystem "house-desktop" {
     # Build locally instead of on the homelab build machine from the workstation module.
     nix.distributedBuilds = false;
 
-    terminal.default = "foot";
+    terminal.default = "ardoise";
     # kitty at hand too, configured like the default one.
     terminal.kitty.enable = true;
 
