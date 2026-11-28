@@ -88,6 +88,20 @@ lib.systems.nixosSystem "workhorse" {
         restartUnits = ["opencode.service"];
       };
 
+      # The AppRole of the secrets plugin of OpenCode in OpenBao (policy opencode-workhorse).
+      # The plugin reads these files at each connection, as the user of the OpenCode service.
+      "opencode/openbao-role-id" = {
+        owner = config.userName;
+        group = "users";
+        mode = "0400";
+      };
+
+      "opencode/openbao-secret-id" = {
+        owner = config.userName;
+        group = "users";
+        mode = "0400";
+      };
+
       "restic/environment" = {
         owner = "root";
         group = "root";

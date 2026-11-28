@@ -2,6 +2,7 @@
   flake.nixosModules.workstation = {
     config,
     lib,
+    pkgs,
     ...
   }: {
     imports = [
@@ -78,6 +79,9 @@
       hostNames = ["homelab" "homelab.panthera-python.ts.net" "100.106.51.80"];
       publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM+2UxmrXUSQ6n+7g9TxNeE1+jMyaeSl/ykFJvvSYRPl";
     };
+
+    # secret-tool, the keyring backend of the secrets plugin of OpenCode.
+    environment.systemPackages = [pkgs.libsecret];
 
     editor = {
       vscode.enable = true;

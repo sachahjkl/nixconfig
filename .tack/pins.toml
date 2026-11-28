@@ -190,6 +190,14 @@ nixpkgs = "nixpkgs"
 [inputs.nixpkgs]
 url = "github:NixOS/nixpkgs/nixos-26.05"
 
+# The OpenCode plugins: session-mail, secrets (keyring or OpenBao) and google-ai-plan.
+[inputs.opencode-plugins]
+url = "github:sachahjkl/opencode-plugins"
+
+[inputs.opencode-plugins.follows]
+git-hooks = "git-hooks"
+nixpkgs = "nixpkgs"
+
 [inputs.papier]
 url = "git+https://github.com/sachahjkl/papier?submodules=1"
 

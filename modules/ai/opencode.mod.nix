@@ -320,6 +320,9 @@
             "L+ ${config.homeDirectory}/.config/opencode/AGENTS.md - - - - ${opencodeAgents}"
             "C ${config.homeDirectory}/.config/opencode/cli.json 0644 - - - ${opencodeCliConfig}"
             "L+ ${extensionDirectory}/skills - - - - ${inputs.skills}"
+            # The plugins (sachahjkl/opencode-plugins) at a stable path for the "plugins" list of opencode.jsonc:
+            # ${extensionDirectory}/plugins/{session-mail,secrets,google-ai-plan}.
+            "L+ ${extensionDirectory}/plugins - - - - ${inputs.opencode-plugins.packages.${pkgs.stdenv.hostPlatform.system}.default}"
           ];
 
           services = {

@@ -24,6 +24,7 @@
     "nix-index-database": "github:Mic92/nix-index-database?rev=9bd074026d6db75b59aae8cd6071b5f2fe27a36c",
     "nixos-wsl": "github:nix-community/NixOS-WSL/main?rev=05721a428830972f025a8575b1a19c418d422d1b",
     "nixpkgs": "github:NixOS/nixpkgs/nixos-26.05?rev=ab5c18fdedfc8f9bbc9d773f10a540790e2787a7",
+    "opencode-plugins": "github:sachahjkl/opencode-plugins",
     "papier": "git+https://github.com/sachahjkl/papier?submodules=1",
     "plume": "git+https://github.com/sachahjkl/plume",
     "preservation": "github:nix-community/preservation?rev=00be7f7dd1a11ae0605386f2272288de7cf33abe",
@@ -242,6 +243,15 @@
     "rev": "ab5c18fdedfc8f9bbc9d773f10a540790e2787a7",
     "narHash": "sha256-iKXCN36qYfBni+3nH4vAd98/kshoIsPB2S9mYWhma30=",
     "lastModified": 1795137884,
+    "public": true
+  },
+  "opencode-plugins": {
+    "type": "github",
+    "owner": "sachahjkl",
+    "repo": "opencode-plugins",
+    "rev": "9689973142617a409a2e816a6e5919bc607c8592",
+    "narHash": "sha256-6qbDhfdoV4HViJyQyZ2tAMG+985iJL+wcSsdceXz1H8=",
+    "lastModified": 1795889732,
     "public": true
   },
   "papier": {
