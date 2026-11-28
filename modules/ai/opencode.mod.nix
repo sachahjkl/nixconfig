@@ -367,6 +367,9 @@
 
         services.opencode = mkIf cfg.server.enable {
           description = "OpenCode API and web server";
+          # It runs the agents' sessions: a system switch must not cut them. A new version runs after
+          # `systemctl restart opencode` or the next boot.
+          restartIfChanged = false;
           wantedBy = ["multi-user.target"];
           after = ["network-online.target"];
           wants = ["network-online.target"];

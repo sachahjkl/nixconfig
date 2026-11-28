@@ -111,12 +111,13 @@ lib.systems.nixosSystem "workhorse" {
       };
     };
 
-    # The user's OpenCode service: the terminal clients of workhorse attach to it, and Tailscale
-    # Serve publishes it over Tailnet HTTPS. It listens on loopback only.
+    # The user's OpenCode service: the terminal clients of workhorse attach to it. Tailnet clients reach it
+    # at http://workhorse:4096 (ts0 is a trusted interface, and the firewall closes 4096 on the public
+    # address) or over HTTPS through Tailscale Serve.
     opencode.server = {
       enable = true;
       service = true;
-      hostname = "127.0.0.1";
+      hostname = "0.0.0.0";
       port = 4096;
       passwordFile = config.sops.secrets."opencode/server-password".path;
       cors = ["https://workhorse.panthera-python.ts.net"];
