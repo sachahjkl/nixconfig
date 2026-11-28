@@ -1,5 +1,6 @@
 {
   self,
+  inputs,
   lib,
   ...
 }:
@@ -21,11 +22,16 @@ lib.systems.nixosSystem "workhorse" {
       self.nixosModules.server
       self.nixosModules.containerHost
       self.nixosModules.nixCacheUploader
+      self.nixosModules.modusCache
       self.nixosModules.resticBackup
       self.nixosModules.workhorse-hardware
     ];
 
     networking.hostId = "c0de2388";
+
+    networking.firewall.allowedTCPPorts = [80 443];
+    # Caddy's certificates and account survive a reboot.
+    persist.system.directories = ["/var/lib/caddy"];
 
     # Never expose mDNS on a public datacenter interface.
     services.avahi.enable = lib.mkForce false;
@@ -50,10 +56,12 @@ lib.systems.nixosSystem "workhorse" {
 
     rex.server.enable = true;
 
-    # Accessible over Tailscale only (ts0 is trusted; port 4096 is closed on the public NIC).
+    # The user's OpenCode service: the terminal clients of workhorse attach to it, and Tailscale
+    # Serve publishes it over Tailnet HTTPS. It listens on loopback only.
     opencode.server = {
       enable = true;
-      hostname = "0.0.0.0";
+      service = true;
+      hostname = "127.0.0.1";
       port = 4096;
       passwordFile = config.sops.secrets."opencode/server-password".path;
       cors = ["https://workhorse.panthera-python.ts.net"];
@@ -101,12 +109,41 @@ lib.systems.nixosSystem "workhorse" {
 
       nixCacheUploader.enable = true;
 
+      # The object cache of modus: QUIC and TCP on 5010 from anywhere, its page behind Caddy.
+      modusCache = {
+        enable = true;
+        dataDir = "/persist/var/lib/modus-cache";
+        port = 5010;
+        statusPort = 5011;
+        endpoint = "cache.modus.systems:5010";
+        # The cache signing key of the publisher of modus: its release workflow
+        # uploads the files of each release and the realisation of the test recipe.
+        authorizedKeyFiles = ["${inputs.modus}/resources/keys/cache_signing_key.public"];
+      };
+
+      # The page of the object cache over public HTTPS. Caddy binds the public addresses only:
+      # Tailscale Serve already holds port 443 of the tailnet address.
+      caddy = {
+        enable = true;
+        email = "sacha@sacha.house";
+        globalConfig = ''
+          default_bind 141.94.218.228 [2001:41d0:306:ae4::1]
+        '';
+        virtualHosts."cache.modus.systems" = {
+          serverAliases = ["cache.modus.froment.software"];
+          extraConfig = ''
+            reverse_proxy 127.0.0.1:${toString config.services.modusCache.statusPort}
+          '';
+        };
+      };
+
       resticBackup = {
         enable = true;
         environmentFile = config.sops.secrets."restic/environment".path;
         passwordFile = config.sops.secrets."restic/password".path;
         paths = [
           "/persist/var/lib/sops-nix"
+          "/persist/var/lib/modus-cache"
           "/persist/home/${config.userName}/Projects"
           "/persist/home/${config.userName}/.config/opencode"
           "/persist/home/${config.userName}/.local/share/opencode"

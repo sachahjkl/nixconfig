@@ -173,14 +173,33 @@
       meta.mainProgram = "opencode";
     };
 
-    opencodeServer = pkgs.writeShellScript "opencode-server" ''
-      set -eu
-      export OPENCODE_SERVER_PASSWORD="$(cat "$CREDENTIALS_DIRECTORY/password")"
-      exec ${lib.getExe wrappedOpenCode} serve \
+    opencodeServer = pkgs.writeShellScript "opencode-server" (''
+        set -eu
+        password="$(cat "$CREDENTIALS_DIRECTORY/password")"
+      ''
+      + (
+        if cfg.server.service
+        then ''
+          # The user's service reads its password from service.json, not from the environment.
+          # Write the password there and keep the other keys that OpenCode stores in the file.
+          file="$HOME/.config/opencode/service.json"
+          mkdir -p "$(dirname "$file")"
+          [ -s "$file" ] || echo '{}' > "$file"
+          ${lib.getExe pkgs.jq} --arg password "$password" '.password = $password' "$file" > "$file.tmp"
+          chmod 600 "$file.tmp"
+          mv "$file.tmp" "$file"
+          exec ${lib.getExe wrappedOpenCode} serve --service \
+        ''
+        else ''
+          export OPENCODE_SERVER_PASSWORD="$password"
+          exec ${lib.getExe wrappedOpenCode} serve \
+        ''
+      )
+      + ''
         --hostname ${lib.escapeShellArg cfg.server.hostname} \
         --port ${toString cfg.server.port} \
         ${lib.concatMapStringsSep " " (origin: "--cors ${lib.escapeShellArg origin}") cfg.server.cors}
-    '';
+      '');
 
     opencodeCompletions = pkgs.runCommand "opencode-completions" {} ''
       mkdir -p $out/share/fish/vendor_completions.d
@@ -235,6 +254,8 @@
           default = 4096;
           description = "Port on which the OpenCode server listens.";
         };
+
+        service = mkEnableOption "running the server as the user's OpenCode service (serve --service), which the terminal clients of this host attach to";
 
         passwordFile = mkOption {
           type = types.nullOr types.str;

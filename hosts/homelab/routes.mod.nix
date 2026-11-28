@@ -21,6 +21,9 @@
           ${config.services.containerRegistry.domain} = config.services.containerRegistry.address;
           "froment.software" = "82.66.185.90";
           "workhorse.sacha.house" = "141.94.218.228";
+          # The object cache of modus runs on workhorse (hosts/workhorse/workhorse.mod.nix).
+          "cache.modus.systems" = "141.94.218.228";
+          "cache.modus.froment.software" = "141.94.218.228";
         };
         acmeZoneNames = [
           "froment.software"
@@ -75,16 +78,6 @@
           upstreamHost = "127.0.0.1";
           upstreamPort = 5000;
           maxRequestBodyBytes = 134217728;
-        };
-
-        "cache.modus.systems" = {
-          upstreamHost = "127.0.0.1";
-          upstreamPort = config.services.modusCache.statusPort;
-        };
-
-        "cache.modus.froment.software" = {
-          upstreamHost = "127.0.0.1";
-          upstreamPort = config.services.modusCache.statusPort;
         };
 
         "aubetoile.dev" = {
