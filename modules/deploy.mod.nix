@@ -13,13 +13,25 @@
       };
     };
 
-    deploy.nodes.homelab = {
-      hostname = "homelab";
-      sshUser = "deploy";
+    deploy.nodes = {
+      homelab = {
+        hostname = "homelab";
+        sshUser = "deploy";
 
-      profiles.system = {
-        user = "root";
-        path = inputs.deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.homelab;
+        profiles.system = {
+          user = "root";
+          path = inputs.deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.homelab;
+        };
+      };
+
+      workhorse = {
+        hostname = "workhorse";
+        sshUser = "deploy";
+
+        profiles.system = {
+          user = "root";
+          path = inputs.deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.workhorse;
+        };
       };
     };
   };

@@ -25,3 +25,4 @@ Each intent file gets one line here: a link and a short description.
 
 - [nix-cache.md](nix-cache.md): the S3-backed `niks3` Nix binary cache on the homelab using MEGA S4.
 - [windows-vm.md](windows-vm.md): the Windows 11 VM on the homelab for Windows builds and tests over ssh.
+- [workhorse.md](workhorse.md): the OVH RISE-2 remote development, OpenCode, and Nix build server.

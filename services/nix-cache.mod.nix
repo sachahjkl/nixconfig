@@ -247,4 +247,64 @@
       })
     ]);
   };
+
+  flake.nixosModules.nixCacheUploader = {
+    config,
+    lib,
+    pkgs,
+    ...
+  }: let
+    cfg = config.services.nixCacheUploader;
+    niks3Pkgs = inputs.niks3.packages.${pkgs.stdenv.hostPlatform.system};
+    secretName = "nix-cache/uploader-api-token";
+  in {
+    imports = [
+      self.nixosModules.sops
+      inputs.niks3.nixosModules.niks3-auto-upload
+    ];
+
+    options.services.nixCacheUploader = {
+      enable = lib.mkEnableOption "automatic upload of local Nix builds to niks3";
+
+      serverUrl = lib.mkOption {
+        type = lib.types.str;
+        default = "https://cache.homelab.sacha.house";
+        description = "niks3 server URL receiving build uploads.";
+      };
+
+      sopsFile = lib.mkOption {
+        type = lib.types.path;
+        default = builtins.path {
+          path = self + /secrets/shared.yaml;
+          name = "shared-secrets.yaml";
+        };
+        description = "SOPS file containing the niks3 API token.";
+      };
+
+      apiTokenSopsKey = lib.mkOption {
+        type = lib.types.str;
+        default = "nix-cache/api-token";
+        description = "Key of the niks3 API token in the SOPS file.";
+      };
+    };
+
+    config = lib.mkIf cfg.enable {
+      environment.systemPackages = [niks3Pkgs.niks3];
+
+      sops.secrets.${secretName} = {
+        inherit (cfg) sopsFile;
+        key = cfg.apiTokenSopsKey;
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
+
+      services.niks3-auto-upload = {
+        enable = true;
+        package = niks3Pkgs.niks3-hook;
+        inherit (cfg) serverUrl;
+        authTokenFile = config.sops.secrets.${secretName}.path;
+      };
+    };
+  };
 }

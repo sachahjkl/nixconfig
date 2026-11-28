@@ -1,0 +1,19 @@
+# Workhorse
+
+`workhorse` is the dedicated OVH RISE-2 server (Intel Xeon E-2388G, 64 GB DDR4 ECC, 2x 512 GB NVMe, 1 Gbps unmetered, Gravelines) used for remote development, OpenCode sessions, and Nix builds. The host configuration lives in `hosts/workhorse/`.
+
+## Decisions
+
+- **Btrfs RAID0 data and RAID1 metadata across both 512 GB NVMe drives.** Each drive allocates a 16 GB swap partition (32 GB striped NVMe swap, since Linux forbids swapfiles on multi-device Btrfs) and gives the rest to a Btrfs array (~920 GB usable) for `/nix`, `/persist`, `/tmp/disk`, and `~/Projects`. Source code lives in Git, build outputs upload to MEGA S4 via `niks3`, and persistent state is backed up daily to MEGA S4 via Restic.
+- **Tailscale-only services, hardened public interface.** The public OVH interface allows only key-only SSH (with fail2ban) and Tailscale UDP. Avahi is disabled so mDNS never binds the public interface. `opencode.server` listens on port 4096 (blocked on the public interface, reachable on `ts0`) and `workhorse-tailscale-serve` publishes it over Tailnet HTTPS.
+- **User-level Tailscale identity (`tailscale/user-authkey`).** `workhorse` replaces `house-desktop` as the primary development machine and must reach `homelab`, `windows-vm`, and private tailnet services with user-level ACLs, not a restricted server tag.
+- **Automatic Nix cache upload (`nixCacheUploader`).** Every local build on `workhorse` uploads to `https://cache.homelab.sacha.house` (MEGA S4) via `niks3-auto-upload`, authenticated with the cross-host `nix-cache/api-token` in `secrets/shared.yaml`.
+- **Full build and virtualization stack.** Docker and Podman (`containerHost`), KVM/QEMU (`kvm-intel`, `qemu_kvm`), `rex.server`, and the `ai` module (`opencode`, `claudeCode`, `antigravity`, `hex`, `herdr`, `omp`, `skills`) are enabled.
+- **Dedicated Restic backup bucket (`workhorse-backups`).** Daily Restic backups protect `/persist/var/lib/sops-nix`, `Projects` (keeping `.git`, excluding build artifacts), OpenCode state and config, `.ssh`, and `.gnupg` using a dedicated MEGA S4 IAM user (`workhorse-restic`) isolated from `homelab-backups` and `homelab-nix-cache`.
+
+## Subtleties
+
+- **Verify disk IDs and boot mode before `nixos-anywhere`.** `hosts/workhorse/disko.mod.nix` defaults to `/dev/nvme0n1` and `/dev/nvme1n1` and creates both `EF02` (BIOS) and `EF00` (UEFI ESP) partitions. Replace the disk paths with exact `/dev/disk/by-id/...` paths from OVH rescue mode before running `nixos-anywhere`.
+- **Add to workstation `nix.buildMachines` after first boot.** `workhorse` is intentionally not listed in `modules/workstation.mod.nix` until the server boots and exposes its SSH ed25519 host key and Tailscale IP. Adding an unreachable builder earlier would stall builds on `house-laptop`.
+- **Preservation layout.** `/` is tmpfs (25% of RAM = 16 GB). `/persist`, `/nix`, `/tmp/disk`, `/var/lib/docker`, `/var/lib/containers`, `/var/lib/rex`, `/var/lib/tailscale`, and user directories (`Projects`, `.config/opencode`, `.local/share/opencode`, `.ssh`, `.gnupg`, `.config/sops`) live on Btrfs under `/persist`.
+- **Migrating from `house-desktop`.** Once `workhorse` is provisioned and joined to Tailscale, sync `~/Projects`, `~/.config/opencode`, and `~/.local/share/opencode` from `house-desktop` with `rsync -aH` over Tailscale.

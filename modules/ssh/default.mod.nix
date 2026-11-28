@@ -113,6 +113,11 @@
                 IdentitiesOnly yes
                 IdentityFile ~/.ssh/far-from-home
 
+              Host workhorse
+                User ${config.userName}
+                IdentitiesOnly yes
+                IdentityFile ~/.ssh/far-from-home
+
               # The Windows VM on the homelab (services/windows-vm.mod.nix), on the tailnet only.
               Host windows-vm
                 HostName homelab
