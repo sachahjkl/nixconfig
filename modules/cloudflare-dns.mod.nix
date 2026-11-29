@@ -36,6 +36,15 @@ _: {
           ttl = cfg.defaultTTL;
         })
         cfg.proxiedCnames)
+      ++ map (domain: {
+        inherit domain;
+        type = "A";
+        value = null;
+        valueSource = "wan";
+        proxied = cfg.defaultProxied;
+        ttl = cfg.defaultTTL;
+      })
+      cfg.wanARecords
       ++ lib.flatten (lib.mapAttrsToList
         (domain: hostCfg: let
           dnsCfg = hostCfg.dns;
@@ -62,21 +71,19 @@ _: {
             type = recordType;
             value =
               if recordType == "A"
-              then
-                if dnsCfg.value == null
-                then cfg.defaultValue
-                else dnsCfg.value
+              then dnsCfg.value
               else target;
           }) ([domain] ++ hostCfg.aliases)))
-        (lib.attrByPath ["services" "reverseProxy" "hosts"] {} config));
+        hostAttrs);
 
     dnsConfig = pkgs.writeText "cloudflare-dns-config.json" (builtins.toJSON {
-      inherit (cfg) defaultTarget managedComment tokenPath zoneNames;
+      inherit (cfg) defaultTarget managedComment tokenPath wanAddressUrl zoneNames;
       records = dnsEntries;
     });
 
     cloudflareDnsLib = pkgs.writeText "cloudflare-dns-lib.py" ''
       import fnmatch
+      import ipaddress
       import json
       import os
       import sys
@@ -175,17 +182,41 @@ _: {
           return records
 
 
+      def fetch_wan_address(url):
+          try:
+              with urllib.request.urlopen(url, timeout=15) as response:
+                  address = response.read().decode("utf-8").strip()
+          except urllib.error.URLError as exc:
+              raise SystemExit(f"cannot read the public address from {url}: {exc}")
+
+          try:
+              parsed = ipaddress.ip_address(address)
+          except ValueError:
+              raise SystemExit(f"public address endpoint {url} returned {address!r}")
+
+          if parsed.version != 4:
+              raise SystemExit(f"public address endpoint {url} returned {address!r}, not an IPv4 address")
+
+          return address
+
+
       def desired_by_key(config, records):
           zone_names = config["zoneNames"]
+          wan_address = None
           desired = {}
           for record in records:
               zone_name = resolve_zone(record["domain"], zone_names)
               key = (zone_name, record["domain"], record["type"])
+              content = record["value"]
+              if record.get("valueSource") == "wan":
+                  if wan_address is None:
+                      wan_address = fetch_wan_address(config["wanAddressUrl"])
+                  content = wan_address
               desired[key] = {
                   "zone_name": zone_name,
                   "name": record["domain"],
                   "type": record["type"],
-                  "content": record["value"],
+                  "content": content,
                   "proxied": record["proxied"],
                   "ttl": record["ttl"],
               }
@@ -348,6 +379,18 @@ _: {
           main(sys.argv[1])
     '';
 
+    hostAttrs = proxyCfg.hosts or {};
+
+    # A host record of type A needs its address in the configuration: an
+    # address that follows the WAN belongs to dns.wanARecords instead.
+    hostsWithoutAddress =
+      lib.filter
+      (domain: let
+        dnsCfg = hostAttrs.${domain}.dns;
+      in
+        dnsCfg.enable && dnsCfg.type == "A" && dnsCfg.value == null)
+      (lib.attrNames hostAttrs);
+
     dnsPreview = pkgs.writeShellScriptBin "cloudflare-dns-preview" ''
       export CLOUDFLARE_DNS_CONFIG=${lib.escapeShellArg dnsConfig}
       exec ${lib.getExe pkgs.python3} ${lib.escapeShellArg cloudflareDnsLib} preview "$@"
@@ -387,9 +430,23 @@ _: {
         description = "Default target for managed CNAME records.";
       };
 
-      defaultValue = lib.mkOption {
+      wanARecords = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [];
+        description = "A records that follow the public address of the network, read from wanAddressUrl at each push.";
+      };
+
+      wanAddressUrl = lib.mkOption {
+        type = lib.types.str;
+        default = "https://api.ipify.org";
+        description = "Endpoint that returns the public IPv4 address as plain text.";
+      };
+
+      syncInterval = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
         default = null;
+        example = "5min";
+        description = "systemd interval of a timer that reconciles the records. Null leaves the reconciliation manual.";
       };
 
       defaultProxied = lib.mkOption {
@@ -444,16 +501,42 @@ _: {
           })
           dnsEntries
           ++ map (record: {
-            assertion = record.type != "A" || record.value != null;
-            message = "Cloudflare DNS A records need a configured address: ${record.domain}.";
+            assertion = record.type != "A" || record.value != null || (record.valueSource or null) == "wan";
+            message = "Cloudflare DNS A records need a configured address, or an entry in dns.wanARecords: ${record.domain}.";
           })
-          dnsEntries;
+          dnsEntries
+          ++ [
+            {
+              assertion = hostsWithoutAddress == [];
+              message = "These hosts use dns.type A without dns.value: ${lib.concatStringsSep ", " hostsWithoutAddress}. An address that follows the WAN belongs to dns.wanARecords.";
+            }
+          ];
 
         environment.systemPackages = [
           dnsPreview
           dnsPush
         ];
       }
+
+      (lib.mkIf (cfg.syncInterval != null) {
+        systemd.services.cloudflare-dns-sync = {
+          description = "Reconcile the managed Cloudflare DNS records with the configuration";
+          wants = ["network-online.target"];
+          after = ["network-online.target"];
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = "${dnsPush}/bin/cloudflare-dns-push";
+          };
+        };
+
+        systemd.timers.cloudflare-dns-sync = {
+          wantedBy = ["timers.target"];
+          timerConfig = {
+            OnBootSec = "2min";
+            OnUnitActiveSec = cfg.syncInterval;
+          };
+        };
+      })
 
       (lib.optionalAttrs (hasSopsSecrets && hasUserName) {
         sops.secrets."cloudflare/dns" = {

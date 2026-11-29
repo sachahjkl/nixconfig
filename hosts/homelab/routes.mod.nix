@@ -1,5 +1,6 @@
 {self, ...}: {
   flake.nixosModules.homelabRoutes = {config, ...}: let
+    inventory = import ../../inventory.nix;
     observability = config.services.observabilityStack;
     k3sIngress = {
       upstreamHost = "127.0.0.1";
@@ -8,33 +9,38 @@
   in {
     services.reverseProxy = {
       enable = true;
-      address = "192.168.50.22";
-      controlAddress = "100.106.51.80";
+      address = inventory.homelab.lan;
+      controlAddress = inventory.homelab.tailnet;
       controlInterface = "ts0";
       cloudflareDnsSopsFile = self + /secrets/shared.yaml;
       dockerNetwork = "services";
-      acmeEmail = "sacha@sacha.house";
+      acmeEmail = inventory.email;
       defaultDomainRedirect = "sacha.house";
       dns = {
         aRecords = {
-          "bao.sacha.house" = "100.106.51.80";
+          "bao.sacha.house" = inventory.homelab.tailnet;
           ${config.services.containerRegistry.domain} = config.services.containerRegistry.address;
-          "froment.software" = "82.66.185.90";
-          "workhorse.sacha.house" = "141.94.218.228";
+          "workhorse.sacha.house" = inventory.workhorse.ipv4;
           # The object cache of modus runs on workhorse (hosts/workhorse/workhorse.mod.nix).
-          "cache.modus.systems" = "141.94.218.228";
-          "cache.modus.froment.software" = "141.94.218.228";
+          "cache.modus.systems" = inventory.workhorse.ipv4;
+          "cache.modus.froment.software" = inventory.workhorse.ipv4;
         };
+        # The WAN address of the house changes without a rebuild: the reconciler
+        # reads it from the network at each push, and a timer pushes every interval.
+        wanARecords = ["homelab.sacha.house"];
+        syncInterval = "5min";
         acmeZoneNames = [
           "froment.software"
           "modus.systems"
           "sacha.house"
         ];
         defaultType = "CNAME";
-        defaultValue = "82.66.185.90";
         defaultProxied = false;
         defaultTarget = "homelab.sacha.house";
         cnames = {
+          # Cloudflare flattens a CNAME at a zone apex, so the apexes follow the
+          # dynamic address of homelab.sacha.house like every other name.
+          "froment.software" = "homelab.sacha.house";
           "*.homelab.sacha.house" = "homelab.sacha.house";
           "*.froment.software" = "froment.software";
           "*.sacha.house" = "homelab.sacha.house";
@@ -103,11 +109,8 @@
         "homelab.sacha.house" = {
           dockerContainer = "Dashy";
           dockerPort = 8080;
-          dns = {
-            type = "A";
-            value = "82.66.185.90";
-            proxied = false;
-          };
+          # The A record is the WAN address, managed by dns.wanARecords.
+          dns.enable = false;
         };
 
         "pixels.aubetoile.dev" = {
