@@ -298,6 +298,12 @@ _: {
                   if (record.get("comment") or "") == managed_comment:
                       deletes.append(record)
 
+          # A record that changes type is found twice: once as an incompatible
+          # record of the wanted one, once as an existing record that is not
+          # wanted. Plan one deletion per id, or the second call fails with 404
+          # after the first one already succeeded.
+          deletes = list({record["id"]: record for record in deletes}.values())
+
           return token, zone_cache, {
               "creates": creates,
               "updates": updates,
