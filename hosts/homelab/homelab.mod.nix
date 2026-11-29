@@ -4,7 +4,9 @@
   ...
 }:
 lib.systems.nixosSystem "homelab" {
-  module = {config, ...}: {
+  module = {config, ...}: let
+    inventory = import ../../inventory.nix;
+  in {
     imports = [
       self.nixosModules.disko
       self.diskoConfigurations.homelab
@@ -113,8 +115,8 @@ lib.systems.nixosSystem "homelab" {
         interface = "ts0";
         namespaces = ["staging" "production" "demo"];
         ghcrPull.enable = true;
-        serverAddresses = ["100.106.51.80"];
-        address = "100.106.51.80";
+        serverAddresses = [inventory.homelab.tailnet];
+        address = inventory.homelab.tailnet;
         githubActions = {
           enable = true;
           owners = ["sachahjkl" "petitpecule"];
@@ -125,17 +127,17 @@ lib.systems.nixosSystem "homelab" {
       k3sPlatform = {
         enable = true;
         dataDir = "/data/Services/k3s";
-        apiAddress = "100.106.51.80";
+        apiAddress = inventory.homelab.tailnet;
         apiInterface = "ts0";
       };
 
       containerRegistry = {
         enable = true;
         domain = "registry.sacha.house";
-        address = "100.106.51.80";
+        address = inventory.homelab.tailnet;
         interface = "ts0";
         dataDir = "/data/Services/registry";
-        acmeEmail = "sacha@sacha.house";
+        acmeEmail = inventory.email;
         cloudflareSopsFile = self + /secrets/shared.yaml;
         credentialsSopsFile = self + /secrets/homelab.yaml;
       };
@@ -144,7 +146,7 @@ lib.systems.nixosSystem "homelab" {
       windowsVm = {
         enable = true;
         dataDir = "/data/VMs/windows";
-        address = "100.106.51.80";
+        address = inventory.homelab.tailnet;
       };
 
       nixCache = {
@@ -162,12 +164,12 @@ lib.systems.nixosSystem "homelab" {
       openbaoPlatform = {
         enable = true;
         domain = "bao.sacha.house";
-        address = "100.106.51.80";
+        address = inventory.homelab.tailnet;
         interface = "ts0";
         dataDir = "/data/Services/openbao";
         secretDir = "/data/Secrets/openbao";
         snapshotDir = "/data/Backups/openbao";
-        acmeEmail = "sacha@sacha.house";
+        acmeEmail = inventory.email;
         sopsFile = self + /secrets/shared.yaml;
       };
 

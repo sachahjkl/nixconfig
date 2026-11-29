@@ -4,7 +4,9 @@ _: {
     lib,
     modulesPath,
     ...
-  }: {
+  }: let
+    inventory = import ../../inventory.nix;
+  in {
     imports = [
       (modulesPath + "/installer/scan/not-detected.nix")
     ];
@@ -24,7 +26,7 @@ _: {
         # Match the OVH public interface by MAC, never Docker bridges, veths, or ts0.
         matchConfig.MACAddress = "d8:5e:d3:61:b7:88";
         address = [
-          "2001:41d0:306:ae4::1/64"
+          "${inventory.workhorse.ipv6}/64"
         ];
         routes = [
           {

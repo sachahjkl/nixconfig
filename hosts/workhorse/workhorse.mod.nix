@@ -14,6 +14,7 @@ lib.systems.nixosSystem "workhorse" {
       path = self + /secrets/shared.yaml;
       name = "shared-secrets.yaml";
     };
+    inventory = import ../../inventory.nix;
   in {
     imports = [
       self.nixosModules.disko
@@ -23,6 +24,7 @@ lib.systems.nixosSystem "workhorse" {
       self.nixosModules.containerHost
       self.nixosModules.nixCacheUploader
       self.nixosModules.modusCache
+      self.nixosModules.modusCachePage
       self.nixosModules.remoteDesktop
       self.nixosModules.brave
       self.nixosModules.resticBackup
@@ -191,20 +193,13 @@ lib.systems.nixosSystem "workhorse" {
         authorizedKeyFiles = ["${inputs.modus}/resources/keys/cache_signing_key.public"];
       };
 
-      # The page of the object cache over public HTTPS. Caddy binds the public addresses only:
-      # Tailscale Serve already holds port 443 of the tailnet address.
-      caddy = {
+      # The page of the object cache over public HTTPS, on the public addresses only.
+      modusCachePage = {
         enable = true;
-        email = "sacha@sacha.house";
-        globalConfig = ''
-          default_bind 141.94.218.228 [2001:41d0:306:ae4::1]
-        '';
-        virtualHosts."cache.modus.systems" = {
-          serverAliases = ["cache.modus.froment.software"];
-          extraConfig = ''
-            reverse_proxy 127.0.0.1:${toString config.services.modusCache.statusPort}
-          '';
-        };
+        domain = "cache.modus.systems";
+        aliases = ["cache.modus.froment.software"];
+        inherit (inventory) email;
+        bindAddresses = [inventory.workhorse.ipv4 inventory.workhorse.ipv6];
       };
 
       resticBackup = {

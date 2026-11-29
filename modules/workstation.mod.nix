@@ -4,7 +4,9 @@
     lib,
     pkgs,
     ...
-  }: {
+  }: let
+    inventory = import ../inventory.nix;
+  in {
     imports = [
       self.nixosModules.common
       self.nixosModules.appearance
@@ -71,12 +73,12 @@
     # The Nix daemon connects to the build machines as root, and /root is not persistent.
     # Declare their SSH host keys so that root can verify them.
     programs.ssh.knownHosts.workhorse = {
-      hostNames = ["workhorse" "workhorse.sacha.house" "workhorse.panthera-python.ts.net" "141.94.218.228"];
+      hostNames = ["workhorse" "workhorse.sacha.house" "workhorse.panthera-python.ts.net" inventory.workhorse.ipv4];
       publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGw7MZtyg2YWvJeNKYIE+5AdT+wRd83dSaIpIMePxc9g";
     };
 
     programs.ssh.knownHosts.homelab = {
-      hostNames = ["homelab" "homelab.panthera-python.ts.net" "100.106.51.80"];
+      hostNames = ["homelab" "homelab.panthera-python.ts.net" inventory.homelab.tailnet];
       publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM+2UxmrXUSQ6n+7g9TxNeE1+jMyaeSl/ykFJvvSYRPl";
     };
 
