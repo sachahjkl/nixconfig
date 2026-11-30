@@ -5,6 +5,42 @@
     ...
   }: let
     selfPkgs = self.packages.${pkgs.stdenv.hostPlatform.system};
+
+    # nh activates the configuration it builds on the machine it runs on. A configuration of another
+    # host there replaces this host's services: on a server, it stopped the network. Refuse
+    # `--hostname <other>` unless `--target-host` sends it to that host.
+    nhGuarded = pkgs.symlinkJoin {
+      name = "nh-guarded";
+      paths = [pkgs.nh];
+      postBuild = ''
+        rm $out/bin/nh
+        cat > $out/bin/nh <<'EOF'
+        #!${pkgs.runtimeShell}
+        target_host=
+        host_name=
+        previous=
+        for argument in "$@"; do
+          case "$previous" in
+            --hostname|-H) host_name=$argument ;;
+            --target-host) target_host=$argument ;;
+          esac
+          case "$argument" in
+            --hostname=*) host_name=''${argument#*=} ;;
+            --target-host=*) target_host=''${argument#*=} ;;
+          esac
+          previous=$argument
+        done
+        this_host=$(${pkgs.hostname}/bin/hostname)
+        if [ "$1" = os ] && [ -n "$host_name" ] && [ "$host_name" != "$this_host" ] && [ -z "$target_host" ]; then
+          echo "nh: the configuration of $host_name was not activated on $this_host." >&2
+          echo "nh: to deploy it to $host_name, add --target-host <user>@$host_name." >&2
+          exit 1
+        fi
+        exec ${pkgs.nh}/bin/nh "$@"
+        EOF
+        chmod +x $out/bin/nh
+      '';
+    };
   in {
     imports = [
       self.nixosModules.bat
@@ -22,7 +58,7 @@
         htop.enable = true;
         nh = {
           enable = true;
-          package = pkgs.nh;
+          package = nhGuarded;
           flake = config.nixConfigPath;
           clean = {
             enable = true;
