@@ -20,7 +20,7 @@ _: {
       };
 
       tmpDisk.enable =
-        lib.mkEnableOption "bind-mounting /persist/tmp-disk onto /tmp/disk"
+        lib.mkEnableOption "bind-mounting /persist/tmp-disk onto /tmp"
         // {
           default = true;
         };
@@ -129,37 +129,16 @@ _: {
       }
 
       (lib.mkIf config.persist.tmpDisk.enable {
-        # /tmp is on the tmpfs root: a file there uses memory, and the root is
-        # small. /tmp/disk is a folder of the persistent disk, for large
-        # temporary files (builds, virtual machine disks): TMPDIR=/tmp/disk.
-        # systemd-tmpfiles removes what is older than 7 days.
-        systemd = {
-          tmpfiles.rules = [
-            "d ${toString config.persist.persistentStoragePath}/tmp-disk 1777 root root 7d"
-          ];
-          mounts = [
-            {
-              description = "Large temporary files, on the persistent disk";
-              what = "${toString config.persist.persistentStoragePath}/tmp-disk";
-              where = "/tmp/disk";
-              type = "none";
-              options = "bind";
-              # The source folder is made by systemd-tmpfiles, which runs after
-              # local-fs.target. A mount under /tmp joins local-fs.target by
-              # default, which makes an ordering cycle: systemd then drops the
-              # mount. Without the default dependencies it mounts after tmpfiles.
-              unitConfig = {
-                DefaultDependencies = false;
-                RequiresMountsFor = [(toString config.persist.persistentStoragePath)];
-              };
-              after = ["systemd-tmpfiles-setup.service"];
-              requires = ["systemd-tmpfiles-setup.service"];
-              before = ["umount.target"];
-              conflicts = ["umount.target"];
-              wantedBy = ["multi-user.target"];
-            }
-          ];
+        # /tmp is on the persistent disk, not on the tmpfs root: builds and
+        # agents write gigabytes there, which the root would hold in memory
+        # until it is full. The folder of the disk is emptied at each boot, as
+        # a tmpfs is, and systemd-tmpfiles removes what is older than 10 days.
+        fileSystems."/tmp" = {
+          device = "${toString config.persist.persistentStoragePath}/tmp-disk";
+          fsType = "none";
+          options = ["bind" "x-systemd.requires-mounts-for=${toString config.persist.persistentStoragePath}"];
         };
+        boot.tmp.cleanOnBoot = true;
       })
     ]);
   };
