@@ -66,9 +66,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/cliche",
     "ref": "HEAD",
-    "rev": "66947201fc5c960427ba4e342ae1110cbf03a5ec",
-    "narHash": "sha256-QzzoiApA/9uHDWXEGmBXCwHBjocC37wcDYPbluNPSVU=",
-    "lastModified": 1795887541
+    "rev": "ed396f5af0e00e3718a1a432661adced4e201c4c",
+    "narHash": "sha256-zIPFV34LHYjn1b0otFeODSGymGk0FIbZH0Y/EBiXjjM=",
+    "lastModified": 1796132495
   },
   "deploy-rs": {
     "type": "github",
