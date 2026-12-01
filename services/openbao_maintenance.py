@@ -2,11 +2,10 @@
 
 import json
 import os
-from pathlib import Path
 import shutil
 import sys
 import urllib.request
-
+from pathlib import Path
 
 ADDRESS = "http://127.0.0.1:8202/v1/"
 
@@ -45,11 +44,13 @@ def snapshot(directory):
     target_dir = Path(directory)
     temporary = target_dir / "raft.snap.tmp"
     try:
-        with request("sys/storage/raft/snapshot", token=token) as response:
-            with temporary.open("wb") as output:
-                shutil.copyfileobj(response, output)
-                output.flush()
-                os.fsync(output.fileno())
+        with (
+            request("sys/storage/raft/snapshot", token=token) as response,
+            temporary.open("wb") as output,
+        ):
+            shutil.copyfileobj(response, output)
+            output.flush()
+            os.fsync(output.fileno())
         if temporary.stat().st_size == 0:
             raise RuntimeError("OpenBao returned an empty Raft snapshot.")
         temporary.replace(target_dir / "raft.snap")
@@ -63,7 +64,8 @@ def snapshot(directory):
         try:
             with request("auth/token/revoke-self", {}, token=token):
                 pass
-        except Exception as exc:
+        # urllib reports network and HTTP failures as OSError subclasses.
+        except OSError as exc:
             print(f"Warning: failed to revoke snapshot token: {exc}", file=sys.stderr)
 
 

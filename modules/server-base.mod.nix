@@ -2,7 +2,6 @@ _: {
   flake.nixosModules.serverBase = {pkgs, ...}: {
     config = {
       boot = {
-        initrd.systemd.enable = true;
         loader = {
           systemd-boot = {
             enable = true;
@@ -41,11 +40,11 @@ _: {
 
         fstrim.enable = true;
         smartd.enable = true;
-        journald.extraConfig = ''
-          SystemMaxUse=1G
+        journald.settings.Journal = {
+          SystemMaxUse = "1G";
           # Limit the log loss of an abrupt power cut.
-          SyncIntervalSec=10s
-        '';
+          SyncIntervalSec = "10s";
+        };
       };
 
       users.mutableUsers = false;

@@ -8,21 +8,6 @@ _: {
   }: let
     cfg = config.services.containerHost;
     hasPersistDirs = lib.hasAttrByPath ["persist" "system" "directories"] options;
-    registries = config.virtualisation.containers.registries;
-    registriesConfig = (pkgs.formats.toml {}).generate "registries.conf" {
-      "unqualified-search-registries" = registries.search;
-      registry =
-        map (location: {
-          inherit location;
-          insecure = true;
-        })
-        registries.insecure
-        ++ map (location: {
-          inherit location;
-          blocked = true;
-        })
-        registries.block;
-    };
   in {
     options.services.containerHost = {
       enable = lib.mkEnableOption "Docker and Podman container host";
@@ -65,8 +50,6 @@ _: {
           dockerCompat = false;
           defaultNetwork.settings.dns_enabled = true;
         };
-
-        environment.etc."containers/registries.conf".source = lib.mkForce registriesConfig;
 
         environment.systemPackages = with pkgs; [
           docker-compose

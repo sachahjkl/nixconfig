@@ -138,9 +138,18 @@ _: {
               where = "/tmp/disk";
               type = "none";
               options = "bind";
-              # The source folder is made by systemd-tmpfiles.
+              # The source folder is made by systemd-tmpfiles, which runs after
+              # local-fs.target. A mount under /tmp joins local-fs.target by
+              # default, which makes an ordering cycle: systemd then drops the
+              # mount. Without the default dependencies it mounts after tmpfiles.
+              unitConfig = {
+                DefaultDependencies = false;
+                RequiresMountsFor = [(toString config.persist.persistentStoragePath)];
+              };
               after = ["systemd-tmpfiles-setup.service"];
               requires = ["systemd-tmpfiles-setup.service"];
+              before = ["umount.target"];
+              conflicts = ["umount.target"];
               wantedBy = ["multi-user.target"];
             }
           ];

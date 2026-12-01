@@ -1,12 +1,12 @@
 import io
 import json
 import os
-from pathlib import Path
 import socket
 import subprocess
 import tempfile
 import time
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import openbao_maintenance
@@ -147,22 +147,24 @@ class MaintenanceTests(unittest.TestCase):
                 OSError("Snapshot request failed"),
                 io.BytesIO(b""),
             ]
-            with patch.object(openbao_maintenance, "credential", return_value="{}"):
-                with patch.object(
-                    openbao_maintenance, "request", side_effect=responses
-                ):
-                    with self.assertRaises(OSError):
-                        openbao_maintenance.snapshot(directory)
+            with (
+                patch.object(openbao_maintenance, "credential", return_value="{}"),
+                patch.object(openbao_maintenance, "request", side_effect=responses),
+                self.assertRaises(OSError),
+            ):
+                openbao_maintenance.snapshot(directory)
             self.assertEqual(previous.read_bytes(), b"previous")
 
     def test_unsealed_server_does_not_read_key(self):
         response = io.BytesIO(
             json.dumps({"initialized": True, "sealed": False}).encode()
         )
-        with patch.object(openbao_maintenance, "request", return_value=response):
-            with patch.object(openbao_maintenance, "credential") as credential:
-                openbao_maintenance.unseal()
-                credential.assert_not_called()
+        with (
+            patch.object(openbao_maintenance, "request", return_value=response),
+            patch.object(openbao_maintenance, "credential") as credential,
+        ):
+            openbao_maintenance.unseal()
+            credential.assert_not_called()
 
     def test_uninitialized_server_is_not_initialized(self):
         response = io.BytesIO(
@@ -182,18 +184,20 @@ class MaintenanceTests(unittest.TestCase):
             io.BytesIO(b""),
         ]
         with tempfile.TemporaryDirectory() as directory:
-            with patch.object(
-                openbao_maintenance,
-                "credential",
-                return_value='{"role_id": "role", "secret_id": "secret"}',
-            ):
-                with patch.object(
+            with (
+                patch.object(
+                    openbao_maintenance,
+                    "credential",
+                    return_value='{"role_id": "role", "secret_id": "secret"}',
+                ),
+                patch.object(
                     openbao_maintenance, "request", side_effect=responses
-                ) as request:
-                    openbao_maintenance.snapshot(directory)
-                    request.assert_called_with(
-                        "auth/token/revoke-self", {}, token="test-token"
-                    )
+                ) as request,
+            ):
+                openbao_maintenance.snapshot(directory)
+                request.assert_called_with(
+                    "auth/token/revoke-self", {}, token="test-token"
+                )
             self.assertEqual((Path(directory) / "raft.snap").read_bytes(), b"snapshot")
             self.assertFalse((Path(directory) / "raft.snap.tmp").exists())
 
@@ -206,12 +210,12 @@ class MaintenanceTests(unittest.TestCase):
                 io.BytesIO(b""),
                 io.BytesIO(b""),
             ]
-            with patch.object(openbao_maintenance, "credential", return_value="{}"):
-                with patch.object(
-                    openbao_maintenance, "request", side_effect=responses
-                ):
-                    with self.assertRaises(RuntimeError):
-                        openbao_maintenance.snapshot(directory)
+            with (
+                patch.object(openbao_maintenance, "credential", return_value="{}"),
+                patch.object(openbao_maintenance, "request", side_effect=responses),
+                self.assertRaises(RuntimeError),
+            ):
+                openbao_maintenance.snapshot(directory)
             self.assertEqual(previous.read_bytes(), b"previous")
             self.assertFalse((Path(directory) / "raft.snap.tmp").exists())
 
@@ -222,12 +226,12 @@ class MaintenanceTests(unittest.TestCase):
                 RuntimeError("snapshot failed"),
                 OSError("revoke failed"),
             ]
-            with patch.object(openbao_maintenance, "credential", return_value="{}"):
-                with patch.object(
-                    openbao_maintenance, "request", side_effect=responses
-                ):
-                    with self.assertRaisesRegex(RuntimeError, "snapshot failed"):
-                        openbao_maintenance.snapshot(directory)
+            with (
+                patch.object(openbao_maintenance, "credential", return_value="{}"),
+                patch.object(openbao_maintenance, "request", side_effect=responses),
+                self.assertRaisesRegex(RuntimeError, "snapshot failed"),
+            ):
+                openbao_maintenance.snapshot(directory)
 
     def test_credential_reads_trimmed_file(self):
         with tempfile.TemporaryDirectory() as directory:
