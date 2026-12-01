@@ -115,9 +115,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/galerie",
     "ref": "HEAD",
-    "rev": "7bbf00eb3333e488f9270490b6a7dbf5c761ddae",
-    "narHash": "sha256-laxNRLvr6D5N/sZzNQh+jRThkoSv1hm9wCR+mrS1ZyU=",
-    "lastModified": 1796072319,
+    "rev": "28df7a83d4e096df555bfcc27a83669fcd356aee",
+    "narHash": "sha256-oRhZqMF0IfdL61GW0qRvDJMBPn0Mpc6E1w5BCgBHgZM=",
+    "lastModified": 1796130221,
     "submodules": true
   },
   "git-hooks": {
