@@ -17,6 +17,7 @@ This folder records the intent of this configuration: the purpose, the design de
 - **tack, not flake.lock.** The inputs are tack pins in `.tack/`. Update them with `nix run .#update` or `tack update <pin>`. Do not rely on `flake.lock`.
 - **`path:` flake references.** Use `path:$PWD` with `--no-write-lock-file` during development. A `git+file` reference ignores untracked files, so a new module is invisible to the evaluation.
 - **deploy-rs for the homelab.** `nix run .#deploy` pushes the homelab configuration over ssh as the `deploy` user, then activates it as root. The flake checks include the deploy-rs checks. A local `nixos-rebuild` on the homelab also works.
+- **`/var/lib/nixos` is mounted in the initrd.** Since NixOS 26.11 the activation runs in the initrd. It reads the uid and gid maps there; if they are absent, it gives new ids to the dynamic accounts and groups, and the files on disk keep the old ones. A `switch` then writes the new ids into the maps. To repair a host, install the fix with a boot activation and reboot, before any `switch`.
 - **The Rex server runs as the owner (`sacha`), not as the `rex` account.** The server runs each terminal as its own account. As the `rex` system account, a terminal has no home, no dotfiles and no sudo. As the owner, a terminal is the owner's shell. `REX_RUNTIME_DIR=/run/rex` makes this server the owner's personal server, so every rex command and every `ssh://` session reach it, and it survives logouts without linger. `/var/lib/rex` is preserved so sessions survive a reboot.
 
 ## File Index

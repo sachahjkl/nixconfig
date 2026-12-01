@@ -70,7 +70,13 @@ _: {
 
             directories = lib.unique (
               [
-                "/var/lib/nixos"
+                # Since NixOS 26.11 the activation runs in the initrd. Without
+                # this mount there, it does not see the uid and gid maps and
+                # gives new ids to the dynamic users and groups.
+                {
+                  directory = "/var/lib/nixos";
+                  inInitrd = true;
+                }
                 "/var/lib/sops-nix"
                 "/var/lib/systemd/coredump"
                 "/var/log"

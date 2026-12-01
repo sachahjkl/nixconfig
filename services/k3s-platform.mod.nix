@@ -116,9 +116,17 @@ _: {
               inherit where;
               type = "none";
               options = "bind";
-              unitConfig.RequiresMountsFor = [cfg.dataDir];
+              # The source folder is made by systemd-tmpfiles, which runs after
+              # local-fs.target. A local mount joins local-fs.target by default,
+              # which makes an ordering cycle: systemd then drops a unit of it.
+              unitConfig = {
+                DefaultDependencies = false;
+                RequiresMountsFor = [cfg.dataDir];
+              };
               after = ["systemd-tmpfiles-setup.service"];
               requires = ["systemd-tmpfiles-setup.service"];
+              before = ["umount.target"];
+              conflicts = ["umount.target"];
               wantedBy = ["multi-user.target"];
             })
             stateMounts;
