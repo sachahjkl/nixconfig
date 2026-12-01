@@ -98,9 +98,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/feuille",
     "ref": "HEAD",
-    "rev": "8966fe8887a95651a23e98fcf1843d028183adef",
-    "narHash": "sha256-hyAZa8F/W0BkLfQXgjaYhcelsmtHO6fPF5vL8sYa2Ns=",
-    "lastModified": 1795887951
+    "rev": "f0d52713261f9add74466b5976359193240f1fb7",
+    "narHash": "sha256-g32quKdEpdkEI4y96u571zL2lMlFrrBUu/5ZG05k8js=",
+    "lastModified": 1796131054
   },
   "flake-parts": {
     "type": "github",
