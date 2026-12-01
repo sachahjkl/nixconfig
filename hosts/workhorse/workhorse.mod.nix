@@ -89,7 +89,7 @@ lib.systems.nixosSystem "workhorse" {
         serviceConfig = {
           User = config.userName;
           Group = "users";
-          ExecStart = "/run/current-system/sw/bin/brave --no-first-run --no-default-browser-check";
+          ExecStart = "/run/current-system/sw/bin/brave-origin --no-first-run --no-default-browser-check";
           Restart = "always";
           RestartSec = 5;
         };

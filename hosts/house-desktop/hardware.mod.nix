@@ -41,9 +41,6 @@
     };
 
     boot = {
-      # Use the LTS kernel. The NixOS stable NVIDIA driver supports it, and the
-      # driver does not need a manual pin after each new kernel release.
-      kernelPackages = pkgs.linuxPackages;
       initrd = {
         availableKernelModules = ["nvme" "xhci_pci" "ahci" "usb_storage" "usbhid" "sd_mod"];
         kernelModules = ["nvidia" "nvidia_modeset" "nvidia_drm"];

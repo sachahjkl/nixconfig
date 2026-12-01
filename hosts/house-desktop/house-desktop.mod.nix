@@ -47,9 +47,9 @@ lib.systems.nixosSystem "house-desktop" {
     services = {
       # scx_lavd gives priority to latency-sensitive tasks, such as games,
       # the compositor, and audio, when background work loads the CPU.
-      scx = {
+      scx-loader = {
         enable = true;
-        scheduler = "scx_lavd";
+        config.default_sched = "scx_lavd";
       };
 
       # The ShojiWM session (shojiwm-desktop's module), from the checkout, and
