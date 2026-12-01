@@ -1,0 +1,29 @@
+diff --git a/flake.nix b/flake.nix
+--- a/flake.nix
++++ b/flake.nix
+@@ -139,6 +139,12 @@
+               install -m644 mt7925/*.ko "$modDir/mt7925/"
+               runHook postInstall
+             '';
++            # NixOS 26.11 signs every module with kmodigest, and aggregateModules
++            # reads a <module>.ko.cer next to each external module. Sign after the
++            # strip of fixupPhase, which would drop the signature.
++            postFixup = ''
++              find "$out/lib/modules" -name '*.ko' -exec ${pkgs.lib.getExe pkgs.kmodigest} {} \;
++            '';
+           };
+ 
+           bluetooth = kernel.stdenv.mkDerivation {
+@@ -160,6 +166,12 @@
+               install -m644 btusb.ko btmtk.ko "$modDir/"
+               runHook postInstall
+             '';
++            # NixOS 26.11 signs every module with kmodigest, and aggregateModules
++            # reads a <module>.ko.cer next to each external module. Sign after the
++            # strip of fixupPhase, which would drop the signature.
++            postFixup = ''
++              find "$out/lib/modules" -name '*.ko' -exec ${pkgs.lib.getExe pkgs.kmodigest} {} \;
++            '';
+           };
+         };
+ 

@@ -15,15 +15,15 @@
     "hjem": "github:feel-co/hjem?rev=2a28f37d253ea3866f85eabe482c68a84fc32ed5",
     "hjem-rum": "github:snugnug/hjem-rum?rev=f6193a9a0269044bc3f5665ee29b319def307771",
     "hokum": "github:anomalyco/hokum?rev=e2e31b146792da21b9c6c691703433a6d2d72bbe",
-    "home-manager": "github:nix-community/home-manager/release-26.05?rev=5643e73425b85ac359ba2aaf83deae8ce1cd7968",
+    "home-manager": "github:nix-community/home-manager/release-26.11",
     "inspecteur": "git+https://github.com/sachahjkl/inspecteur?submodules=1",
     "llm-agents": "github:numtide/llm-agents.nix?rev=9e137fb04294426cdd3a8f97d5a6835c9124e13f",
     "modus": "github:sachahjkl/modus?rev=ca7d5d0d405dcbe37ca353a20be566eefee7d60a",
-    "mt7927": "github:cmspam/mt7927-nixos?rev=5d5b66d501a9e54794ac9a9c6a0ca8af7696deb5",
+    "mt7927": "github:cmspam/mt7927-nixos",
     "niks3": "github:Mic92/niks3",
     "nix-index-database": "github:Mic92/nix-index-database?rev=9bd074026d6db75b59aae8cd6071b5f2fe27a36c",
     "nixos-wsl": "github:nix-community/NixOS-WSL/main?rev=05721a428830972f025a8575b1a19c418d422d1b",
-    "nixpkgs": "github:NixOS/nixpkgs/nixos-26.05?rev=ab5c18fdedfc8f9bbc9d773f10a540790e2787a7",
+    "nixpkgs": "github:NixOS/nixpkgs/nixos-26.11",
     "opencode-plugins": "github:sachahjkl/opencode-plugins",
     "papier": "git+https://github.com/sachahjkl/papier?submodules=1",
     "plume": "git+https://github.com/sachahjkl/plume",
@@ -169,9 +169,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "5643e73425b85ac359ba2aaf83deae8ce1cd7968",
-    "narHash": "sha256-Qkh6uNyMsic61gfyOO8VXnC+HEBdti6Xe2kKiMf66O0=",
-    "lastModified": 1794943722,
+    "rev": "475da2fb56cd614867ca5609822d0423463df245",
+    "narHash": "sha256-GMsuhRbsixRg99kZt8tELXirgzTHQw5YYjYPiJDjjvE=",
+    "lastModified": 1796067365,
     "public": true
   },
   "inspecteur": {
@@ -204,10 +204,22 @@
     "type": "github",
     "owner": "cmspam",
     "repo": "mt7927-nixos",
-    "rev": "5d5b66d501a9e54794ac9a9c6a0ca8af7696deb5",
-    "narHash": "sha256-1gPw1Th+6U7u2aG5xBMH56ogLKu9isJnSDQYptO8Sws=",
-    "lastModified": 1795281104,
-    "public": true
+    "rev": "4c8374f5f5d32fb330e1b8dcb4ff9fd34d620150",
+    "narHash": "sha256-8cWFpB6v6tQnud7yKewoCOH0A4I3sWGVj8ouKMVxbno=",
+    "lastModified": 1795988275,
+    "patched": {
+      "path": "/nix/store/nn8yik1jyykbh2wg063s2hfwz1kliwsm-source",
+      "narHash": "sha256-c6itoJIh0jM4RDAYvHFlHFUTz56uQsCm83QcnbGjJ6E=",
+      "lastModified": 1795988275,
+      "patches": [
+        {
+          "source": "patches/mt7927-module-signatures.patch",
+          "file": "patches/mt7927-module-signatures.patch",
+          "sha256": "5790041786f90c94b5bf4c77beb3b5237723d4891d7c744611ccf153d05712ff"
+        }
+      ],
+      "diff": "7388f21357a1634ee8cc27b5d2f465704af72b0dd39413f965260f91dfa8d768"
+    }
   },
   "niks3": {
     "type": "github",
@@ -240,9 +252,9 @@
     "type": "github",
     "owner": "NixOS",
     "repo": "nixpkgs",
-    "rev": "ab5c18fdedfc8f9bbc9d773f10a540790e2787a7",
-    "narHash": "sha256-iKXCN36qYfBni+3nH4vAd98/kshoIsPB2S9mYWhma30=",
-    "lastModified": 1795137884,
+    "rev": "8ffbc60b79e394393670d18a3c9a6b3d72aac6eb",
+    "narHash": "sha256-gxzydX7Fzv05DYABur5VB/qZtNrj6lEris2qdD2IuaE=",
+    "lastModified": 1796009367,
     "public": true
   },
   "opencode-plugins": {

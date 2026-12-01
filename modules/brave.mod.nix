@@ -8,7 +8,7 @@ _: {
     cfg = config.apps.brave;
   in {
     options.apps.brave = {
-      enable = lib.mkEnableOption "Brave browser";
+      enable = lib.mkEnableOption "Brave Origin browser";
       passwordStore = lib.mkOption {
         type = lib.types.enum ["gnome-libsecret" "basic"];
         default = "gnome-libsecret";
@@ -21,8 +21,10 @@ _: {
     };
 
     config = lib.mkIf cfg.enable {
+      # Brave Origin: Brave and its Shields without Rewards, Wallet, Leo, VPN and News.
+      # Its profile is ~/.config/BraveSoftware/Brave-Origin.
       environment.systemPackages = [
-        (pkgs.brave.override {
+        (pkgs.brave-origin.override {
           commandLineArgs = "--password-store=${cfg.passwordStore}";
         })
       ];
@@ -33,7 +35,7 @@ _: {
         "x-scheme-handler/chrome"
         "x-scheme-handler/http"
         "x-scheme-handler/https"
-      ] (_: "brave-browser.desktop");
+      ] (_: "brave-origin.desktop");
 
       persist.user.directories = [".config/BraveSoftware"];
     };

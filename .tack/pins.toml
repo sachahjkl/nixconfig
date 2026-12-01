@@ -135,7 +135,7 @@ nixpkgs = "nixpkgs"
 url = "github:anomalyco/hokum"
 
 [inputs.home-manager]
-url = "github:nix-community/home-manager/release-26.05"
+url = "github:nix-community/home-manager/release-26.11"
 
 [inputs.home-manager.follows]
 nixpkgs = "nixpkgs"
@@ -165,6 +165,8 @@ git-hooks = "git-hooks"
 
 [inputs.mt7927]
 url = "github:cmspam/mt7927-nixos"
+# NixOS 26.11 needs a kmodigest certificate next to each external module.
+patches = ["patches/mt7927-module-signatures.patch"]
 
 [inputs.mt7927.follows]
 nixpkgs = "nixpkgs"
@@ -188,7 +190,7 @@ url = "github:nix-community/NixOS-WSL/main"
 nixpkgs = "nixpkgs"
 
 [inputs.nixpkgs]
-url = "github:NixOS/nixpkgs/nixos-26.05"
+url = "github:NixOS/nixpkgs/nixos-26.11"
 
 # The OpenCode plugins: session-mail, secrets (keyring or OpenBao) and google-ai-plan.
 [inputs.opencode-plugins]
