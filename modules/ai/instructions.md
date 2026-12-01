@@ -91,7 +91,7 @@ Apply these to every task, before you write code:
 - Check dependency documentation and types before deciding that a dependency lacks a capability.
 - Make architectural decisions for the long term. Do not accept temporary solutions that require later replacement.
 - Reorganise folders, files and the functions in them freely when another hierarchy fits better, in gui_toolkit and in the programs.
-- After a release of a program that nixconfig installs, once its CI is green: in nixconfig, run `git pull --rebase --autostash`, then `tack update <program>`, commit, push, then deploy house-desktop: `nh os switch --hostname house-desktop --target-host sacha@house-desktop --no-nom .`. Never activate the configuration of one host on another: nh refuses `--hostname` of another host without `--target-host`.
+- After a release of a program that nixconfig installs, once its CI is green: in nixconfig, run `git pull --rebase --autostash`, then `tack update <program>`, commit, push, then deploy house-desktop: `nh os switch --hostname house-desktop --target-host sacha@house-desktop -e passwordless --no-nom .`. `-e passwordless` runs the remote activation with `sudo` without a password prompt, which an agent cannot answer. Never activate the configuration of one host on another: nh refuses `--hostname` of another host without `--target-host`.
 
 ## Interface Design
 

@@ -12,6 +12,7 @@
     nhGuarded = pkgs.symlinkJoin {
       name = "nh-guarded";
       paths = [pkgs.nh];
+      meta.mainProgram = "nh";
       postBuild = ''
         rm $out/bin/nh
         cat > $out/bin/nh <<'EOF'
