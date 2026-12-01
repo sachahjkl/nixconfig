@@ -178,9 +178,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/inspecteur",
     "ref": "HEAD",
-    "rev": "1de702929ca8b89900b3c058c3b6af1a2ddc6545",
-    "narHash": "sha256-7YQEY+yo1rozFve8JJ5BVf72T4jMFOj1i50fGzabmQw=",
-    "lastModified": 1796100002
+    "rev": "aa045b0e1cb6e7c22790d72965a1863d55bd239f",
+    "narHash": "sha256-+AuQ4cPO4v3WUxAFepcxAZJ4RfnBtt6IQCFc3AFcLyQ=",
+    "lastModified": 1796130964
   },
   "llm-agents": {
     "type": "github",
