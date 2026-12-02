@@ -41,8 +41,12 @@ _: {
           enable = true;
           interfaceName = "ts0";
           useRoutingFeatures = lib.mkDefault "both";
+          # OpenSSH answers on the tailnet too, with the admin keys. Tailscale
+          # SSH took port 22 there and asked for a browser login (ACL "check")
+          # from clients such as Moshi. "false" is explicit because the
+          # preference persists in the state of tailscaled.
           extraSetFlags = [
-            "--ssh"
+            "--ssh=false"
           ];
           extraUpFlags = mkAfter [
             "--login-server=https://controlplane.tailscale.com"
