@@ -284,9 +284,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/papier",
     "ref": "HEAD",
-    "rev": "5a4d85f86306fe69aa5db54f46bc881842a9b287",
-    "narHash": "sha256-POvS3ihj8eCFzKMiA3ZR0m53stHB8+431ol00tuI4DI=",
-    "lastModified": 1796253363
+    "rev": "13ec46d2086b1623ca29f22c21a47adbf18f2923",
+    "narHash": "sha256-dhMdN9YEfty08/3iboQeWy8LhPSnN+YAhhfIbjliJTY=",
+    "lastModified": 1796294801
   },
   "plume": {
     "type": "git",
