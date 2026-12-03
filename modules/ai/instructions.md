@@ -179,7 +179,7 @@ Each project follows <https://srcmd.org>. Read that page before the first work o
 - Set `package = pkgs.prek`. Do not use the Python `pre-commit` runner.
 - Expose the pre-commit check through `checks` and install its hooks from the default development shell.
 - Use FlakeHub URLs for public flakes that publish suitable releases.
-- Use `0.2605` for Nixpkgs 26.05 projects. Use `0.1` only for Nixpkgs unstable projects.
+- Use `0.2611` for Nixpkgs 26.11 projects. Use `0.1` only for Nixpkgs unstable projects.
 - Keep secondary Nixpkgs inputs following the main Nixpkgs input.
 - If hooks must survive garbage collection, keep `pkgs.prek` in a persistent profile or system closure.
 
@@ -187,7 +187,7 @@ Use this minimal pattern and adapt the hooks and checks to the project:
 
 ```nix
 inputs = {
-  nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.2605";
+  nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.2611";
   git-hooks = {
     url = "https://flakehub.com/f/cachix/git-hooks.nix/0.1";
     inputs.nixpkgs.follows = "nixpkgs";
