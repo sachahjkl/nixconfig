@@ -200,9 +200,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "d029fc76ac85d2ac50c66975edbc2bda5a76f36c",
-    "narHash": "sha256-VmjLkxjpC5WDZUTiiKrlcMi6GQfKtS0uhcdm311QVrY=",
-    "lastModified": 1796228076,
+    "rev": "b9065326bf07540261e68013636b165c28a83c59",
+    "narHash": "sha256-sIC8j98EM2j5Cus9niQslC9m1RheiaoH05lGGSuuSKI=",
+    "lastModified": 1796327223,
     "public": true
   },
   "modus": {
