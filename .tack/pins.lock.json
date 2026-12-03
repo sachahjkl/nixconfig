@@ -17,6 +17,7 @@
     "hokum": "github:anomalyco/hokum?rev=e2e31b146792da21b9c6c691703433a6d2d72bbe",
     "home-manager": "github:nix-community/home-manager/release-26.11",
     "inspecteur": "git+https://github.com/sachahjkl/inspecteur?submodules=1",
+    "janestreet-agent-skills": "github:janestreet/agent_skills",
     "llm-agents": "github:numtide/llm-agents.nix?rev=9e137fb04294426cdd3a8f97d5a6835c9124e13f",
     "modus": "github:sachahjkl/modus?rev=ca7d5d0d405dcbe37ca353a20be566eefee7d60a",
     "mt7927": "github:cmspam/mt7927-nixos",
@@ -181,6 +182,19 @@
     "rev": "07d10d48f5e2eab8cfc9e383349b23e59795fe49",
     "narHash": "sha256-Fgjf91kZdP/Y0gvfh7IcdYxFThf40ER+VzS7SuSRgEE=",
     "lastModified": 1796253200
+  },
+  "janestreet-agent-skills": {
+    "type": "github",
+    "owner": "janestreet",
+    "repo": "agent_skills",
+    "rev": "45a7e47ad18b692e0df94df5619bc38b482f3d51",
+    "narHash": "sha256-Pqx/s/QdyNF63jaYKomoSoYDZM/Sdl5+7g05GesJRSw=",
+    "lastModified": 1796051445,
+    "archive": {
+      "hash": "sha256-EZiySjTbxsOrO0dz1tP29ST0nKe38cx45O33AQ5dB7E=",
+      "outHash": "sha256-DDcJAkGxqto7fyMx9I2genvuKLI0OqulJDvVf3pVyrE="
+    },
+    "public": true
   },
   "llm-agents": {
     "type": "github",

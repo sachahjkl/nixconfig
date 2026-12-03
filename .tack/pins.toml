@@ -291,3 +291,7 @@ submodules = true
 
 [inputs.ardoise.follows]
 git-hooks = "git-hooks"
+
+[inputs.janestreet-agent-skills]
+url = "github:janestreet/agent_skills"
+type = "fetch"

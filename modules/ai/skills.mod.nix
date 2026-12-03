@@ -19,14 +19,20 @@
       ".agents/skills"
       ".claude/skills"
     ];
+    extraSkills = {
+      socratic-tutor = inputs.janestreet-agent-skills + "/socratic-tutor";
+    };
+    skillSources =
+      (lib.genAttrs skillNames (name: inputs.skills + "/${name}"))
+      // extraSkills;
     skillFiles = lib.listToAttrs (
       lib.concatMap (
         root:
-          map (name: {
+          lib.mapAttrsToList (name: source: {
             name = "${root}/${name}";
-            value.source = inputs.skills + "/${name}";
+            value.source = source;
           })
-          skillNames
+          skillSources
       )
       skillRoots
     );
