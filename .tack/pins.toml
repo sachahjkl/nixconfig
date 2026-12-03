@@ -63,19 +63,19 @@ url = "git+https://codeberg.org/wvhulle/bootvine"
 [inputs.bootvine.follows]
 nixpkgs = "nixpkgs"
 
+# Keep the gui_toolkit apps on their pinned nixpkgs 26.05 so odin, gt-native, and
+# the release packages substitute directly from https://cache.froment.software.
 [inputs.classeur]
 url = "git+https://github.com/sachahjkl/classeur?submodules=1"
 
 [inputs.classeur.follows]
 git-hooks = "git-hooks"
-nixpkgs = "nixpkgs"
 
 [inputs.cliche]
 url = "git+https://github.com/sachahjkl/cliche?submodules=1"
 
 [inputs.cliche.follows]
 git-hooks = "git-hooks"
-nixpkgs = "nixpkgs"
 
 [inputs.deploy-rs]
 url = "github:serokell/deploy-rs"
@@ -97,7 +97,6 @@ url = "git+https://github.com/sachahjkl/feuille?submodules=1"
 
 [inputs.feuille.follows]
 git-hooks = "git-hooks"
-nixpkgs = "nixpkgs"
 
 [inputs.flake-parts]
 url = "github:hercules-ci/flake-parts"
@@ -148,7 +147,6 @@ url = "git+https://github.com/sachahjkl/inspecteur?submodules=1"
 
 [inputs.inspecteur.follows]
 git-hooks = "git-hooks"
-nixpkgs = "nixpkgs"
 
 [inputs.llm-agents]
 url = "github:numtide/llm-agents.nix"
@@ -205,7 +203,6 @@ url = "git+https://github.com/sachahjkl/papier?submodules=1"
 
 [inputs.papier.follows]
 git-hooks = "git-hooks"
-nixpkgs = "nixpkgs"
 
 [inputs.preservation]
 url = "github:nix-community/preservation"
@@ -252,7 +249,6 @@ determinate = "determinate"
 disko = "disko"
 git-hooks = "git-hooks"
 home-manager = "home-manager"
-nixpkgs = "nixpkgs"
 
 [inputs.sops-nix]
 url = "github:Mic92/sops-nix"
@@ -275,7 +271,6 @@ submodules = true
 
 [inputs.galerie.follows]
 git-hooks = "git-hooks"
-nixpkgs = "nixpkgs"
 
 [inputs.plume]
 url = "git+https://github.com/sachahjkl/plume"
@@ -283,7 +278,6 @@ submodules = true
 
 [inputs.plume.follows]
 git-hooks = "git-hooks"
-nixpkgs = "nixpkgs"
 
 [inputs.rex]
 url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz"
@@ -297,4 +291,3 @@ submodules = true
 
 [inputs.ardoise.follows]
 git-hooks = "git-hooks"
-nixpkgs = "nixpkgs"
