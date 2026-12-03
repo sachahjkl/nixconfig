@@ -292,9 +292,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/plume",
     "ref": "HEAD",
-    "rev": "955469c1071b7dd95003e060d70fe5cc8168a793",
-    "narHash": "sha256-pUgQZn+71VdTbC9V3nY7VB7tDRvAIcsNPkTzl3xsy9U=",
-    "lastModified": 1796338154,
+    "rev": "cc3d4975baa64b20a43d543196092e6a7805a76c",
+    "narHash": "sha256-RkrzuktYHA/Z+sehR6PJb6eo6MNyAP1V3MmrXNrYTBY=",
+    "lastModified": 1796339660,
     "submodules": true
   },
   "preservation": {
