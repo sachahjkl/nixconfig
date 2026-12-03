@@ -18,7 +18,7 @@
     "home-manager": "github:nix-community/home-manager/release-26.11",
     "inspecteur": "git+https://github.com/sachahjkl/inspecteur?submodules=1",
     "janestreet-agent-skills": "github:janestreet/agent_skills",
-    "llm-agents": "github:numtide/llm-agents.nix?rev=9e137fb04294426cdd3a8f97d5a6835c9124e13f",
+    "llm-agents": "github:numtide/llm-agents.nix",
     "modus": "github:sachahjkl/modus?rev=ca7d5d0d405dcbe37ca353a20be566eefee7d60a",
     "mt7927": "github:cmspam/mt7927-nixos",
     "niks3": "github:Mic92/niks3",
@@ -200,9 +200,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "9e137fb04294426cdd3a8f97d5a6835c9124e13f",
-    "narHash": "sha256-OvSz3gO7ualG+RziLMyiKecxfkqVlt43YUzAbh/+UwU=",
-    "lastModified": 1795702923,
+    "rev": "d029fc76ac85d2ac50c66975edbc2bda5a76f36c",
+    "narHash": "sha256-VmjLkxjpC5WDZUTiiKrlcMi6GQfKtS0uhcdm311QVrY=",
+    "lastModified": 1796228076,
     "public": true
   },
   "modus": {
