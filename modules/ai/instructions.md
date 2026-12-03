@@ -71,6 +71,15 @@ Apply these to every task, before you write code:
 - Before a batch command, state what it changes. After it, read `git diff` and check each change. If a location needs judgement, change it with `edit`.
 - If a native tool cannot handle the file (a binary, a huge generated file, a file outside the workspace), say why in one sentence, then use the shell.
 
+## Memory
+
+Treat past sessions as the source of truth, and keep cached notes minimal:
+
+- **L0 (hot cache, `files/memory/`):** store only stable cross-project facts (identity, hosts, accounts, preferences). Do not store mutable repository state (commits, versions, temporary freezes) or duplicate a repository's `AGENTS.md` or `src/md/`.
+- **L1 (pointers and information scent):** rename active sessions with `tools.opencode.session.rename` using concrete nouns (project, symbol, error, or decision). State root causes, file paths, and key symbols in plain assistant text so full-text search hits the exact message in one hop. If a temporary cross-session handoff note stays in `files/memory/projects/`, record its source `sessionID` and an explicit removal trigger, then delete it once triggered.
+- **L2 (raw event log):** for past decisions, fixes, commands, or debugging trails, query `tools.opencode.session.search` (pass `scope: "all"` across projects) and read verbatim turns with `tools.opencode.session.read` (pass `full: true` when tool outputs matter). Verify mutable repository state against `git` and repository files, not cached notes.
+- Do not add background memory consolidation, dreaming automations, or vector stores.
+
 ## Engineering Principles
 
 - Never block the main (interface) thread. No disk, network, process or system call runs there, not even a `stat` or a
@@ -159,57 +168,14 @@ Each project follows <https://srcmd.org>. Read that page before the first work o
 
 ## Live Tweeting
 
-- When the work produces something worth showing, post it on my X account (@sachahjkl) through the `browse` tools. Worth showing means visible and striking: a new feature that works, a nice UI change, a hard bug found or fixed, a release with a real highlight.
-- Do not spam. Post at most a few tweets a day. Do not post routine commits, small fixes, failed attempts, or work in progress that does not work yet.
-- A new tweet is fine. Do not search for an existing thread. Reply to a thread only when you posted it yourself in the same session and the new tweet is its direct continuation.
-- Show, do not explain. Attach a screenshot or a short recording of the program when the change is visual. Add a link to the repository, release, or site when it helps.
-- Write in my tone: purposeful and natural. Say what the thing is or does, plainly, as a person who built it would say it to a peer; the picture does the rest. Short, mostly English for tech, lowercase starts. Examples of mine: "Announcing opencode native", "@opencode beat you guys to going native (made with opencode desktop btw)".
-- Do not try to be funny or likeable. No forced jokes, no punchlines, no metaphors or comparisons ("looks like a 1987 hifi amp"), no backstory ("made X because Y"), no lists of features, no "VERY on purpose" winks. If a sentence sounds like a pitch or a bit, cut it. When in doubt, write less.
-- No marketing words, no hashtags, no emoji, no "excited to announce".
-- Never publish private content: no other people's messages or windows, no secrets, tokens, passwords, private paths, or the content of private sessions. Check every screenshot before posting.
-- After posting, tell me in the conversation what was posted, with its link.
+- If work produces a visible, working milestone worth showing on `@sachahjkl`, load the `live-tweeting` skill before posting.
 
 ## Project Nix Setup
 
 - At the start of work in each project, inspect its Nix flake and development checks.
-- Load the `nix-project` skill for detailed implementation and verification guidance.
-- If the flake is absent or incomplete, complete its setup during the current work.
-- Expose applicable builds, tests, linters, formatters, and container images through `checks`.
-- Configure appropriate `cachix/git-hooks.nix` hooks for the project languages and file formats.
-- Set `package = pkgs.prek`. Do not use the Python `pre-commit` runner.
-- Expose the pre-commit check through `checks` and install its hooks from the default development shell.
-- Use FlakeHub URLs for public flakes that publish suitable releases.
-- Use `0.2611` for Nixpkgs 26.11 projects. Use `0.1` only for Nixpkgs unstable projects.
-- Keep secondary Nixpkgs inputs following the main Nixpkgs input.
-- If hooks must survive garbage collection, keep `pkgs.prek` in a persistent profile or system closure.
-
-Use this minimal pattern and adapt the hooks and checks to the project:
-
-```nix
-inputs = {
-  nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.2611";
-  git-hooks = {
-    url = "https://flakehub.com/f/cachix/git-hooks.nix/0.1";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
-};
-
-preCommitCheck = inputs.git-hooks.lib.${system}.run {
-  package = pkgs.prek;
-  src = ./.;
-  hooks = {
-    alejandra.enable = true;
-    deadnix.enable = true;
-    statix.enable = true;
-  };
-};
-
-checks.pre-commit = preCommitCheck;
-devShells.default = pkgs.mkShell {
-  packages = preCommitCheck.enabledPackages;
-  inherit (preCommitCheck) shellHook;
-};
-```
+- If the flake is absent or incomplete, load the `nix-project` skill and complete it during the current work.
+- Set `package = pkgs.prek` for `cachix/git-hooks.nix`. Do not use the Python `pre-commit` runner.
+- Use FlakeHub URLs when available: `0.2611` for Nixpkgs 26.11, `0.1` for unstable, with secondary inputs following `nixpkgs`.
 
 ## Model Selection
 

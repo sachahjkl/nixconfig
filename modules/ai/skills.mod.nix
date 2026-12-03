@@ -1,4 +1,8 @@
-{inputs, ...}: {
+{
+  inputs,
+  self,
+  ...
+}: {
   flake.nixosModules.skills = {
     config,
     lib,
@@ -21,6 +25,7 @@
     ];
     extraSkills = {
       socratic-tutor = inputs.janestreet-agent-skills + "/socratic-tutor";
+      live-tweeting = self + /modules/ai/skills/live-tweeting;
     };
     skillSources =
       (lib.genAttrs skillNames (name: inputs.skills + "/${name}"))
