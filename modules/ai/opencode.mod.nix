@@ -333,12 +333,17 @@
               wantedBy = ["graphical-session.target"];
               after = ["graphical-session.target"];
               # It runs the agents' sessions: a system switch must not cut them. A new version runs
-              # from the next login, or after `systemctl --user restart opencode`.
+              # from the next login, or after `systemctl --user restart opencode`. Until then, the
+              # first client of the new version replaces the server outside this unit.
               restartIfChanged = false;
               # The session's PATH, which uwsm gives the user manager, not the few tools NixOS puts
               # in a unit's own PATH: the agents' tools (git, nix, cargo...) come from it.
               environment.PATH = lib.mkForce null;
               serviceConfig = {
+                # A client that finds a server of another version replaces it itself, outside this
+                # unit. serve --service then exits at once while that server lives on, and the unit
+                # looks dead. Stop such a server first, so a start or a restart owns the new one.
+                ExecStartPre = "-${lib.getExe wrappedOpenCode} service stop";
                 ExecStart = "${lib.getExe wrappedOpenCode} serve --service";
                 WorkingDirectory = "%h";
                 Restart = "on-failure";
