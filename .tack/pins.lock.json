@@ -42,9 +42,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/ardoise",
     "ref": "HEAD",
-    "rev": "19fc495919b9dc8be784366eeca96990b5bbc283",
-    "narHash": "sha256-I0iuaJ8lUb7eRyvOC6ChasV/64R/jYVbqBs9wVBbCjA=",
-    "lastModified": 1796566057,
+    "rev": "c171f95ab8541a3815e93287e9a52f08ad1e74d2",
+    "narHash": "sha256-3XxsxVTwE35WX4mUcv503I9AvQQlOfgXW9LLPHtFJYc=",
+    "lastModified": 1796568801,
     "submodules": true
   },
   "bootvine": {
@@ -59,17 +59,17 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/classeur",
     "ref": "HEAD",
-    "rev": "c15a39e529ba5985bc0cc8ace8d67d90d8568a2b",
-    "narHash": "sha256-60rKIT+skpJrJHGLonIuKvTh9q7jWUISy9LenGwMlzA=",
-    "lastModified": 1796564770
+    "rev": "ac1e88be936f87375cc6b1f25875a7fad63fd108",
+    "narHash": "sha256-2XQnrvRl3m/tzYTGfIIZzvbUfY22aT1/JO3ESfq38AM=",
+    "lastModified": 1796568788
   },
   "cliche": {
     "type": "git",
     "url": "https://github.com/sachahjkl/cliche",
     "ref": "HEAD",
-    "rev": "2e91c19ce42d8c61d990b640e47098592a5d4205",
-    "narHash": "sha256-HDZPOkz15kV+WPiAHJJQ8I6n67o/LeQGmMjcn9z/CBc=",
-    "lastModified": 1796565504
+    "rev": "392cb05098cc88392454b108f7fcf7ede764ee68",
+    "narHash": "sha256-s3afxX1sHjn5OCUeqZ9WdkWYtZozg9q2WkSTF49Rcao=",
+    "lastModified": 1796568791
   },
   "deploy-rs": {
     "type": "github",
@@ -99,9 +99,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/feuille",
     "ref": "HEAD",
-    "rev": "1c35d54af2abeb4ece7b1a5c758b5256e2b0bf5a",
-    "narHash": "sha256-6cXmOwSXU9ujrg7t5TYIRvZhWOtRsVtn5Ih8JvGc4DM=",
-    "lastModified": 1796564627
+    "rev": "d4c476a3cc149d3c00d8baebc36502635ca749d1",
+    "narHash": "sha256-jy4s055jPtNtSKdKHb7EvKGv77w5Ku8C4QbrN/hPyH8=",
+    "lastModified": 1796568794
   },
   "flake-parts": {
     "type": "github",
@@ -116,9 +116,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/galerie",
     "ref": "HEAD",
-    "rev": "65760529d8ef9afaaf597a3f0cc72681cd11f73d",
-    "narHash": "sha256-tyrFmNKw+oKaji20JhGZEuattUcxZliEVRuJGTCletY=",
-    "lastModified": 1796564682,
+    "rev": "39e77a62bbd91220fd8bc86244b08c0d7fd833b6",
+    "narHash": "sha256-5lDpTdOTeAnmooy02z46bf1KYzkdYOrmaNJbtK+cMXA=",
+    "lastModified": 1796568800,
     "submodules": true
   },
   "git-hooks": {
@@ -179,9 +179,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/inspecteur",
     "ref": "HEAD",
-    "rev": "e3e2b00823a8bb175a49a8649ebf8821b5413900",
-    "narHash": "sha256-xVLq7nlUgb/2hTFApBJDrfI/Cz1c/SlwVaaIn6fVLoM=",
-    "lastModified": 1796565480
+    "rev": "cbbaf55dc8f8fa591871aeef4c55f48cc3f6e48c",
+    "narHash": "sha256-RXS5/SwaSzX0kSI4HhnX22Win5qwkOybjlU8zOFP1gM=",
+    "lastModified": 1796568789
   },
   "janestreet-agent-skills": {
     "type": "github",
@@ -284,17 +284,17 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/papier",
     "ref": "HEAD",
-    "rev": "f59652262c02947503def4fa7501169cc45e769e",
-    "narHash": "sha256-arHTQ4Hl83AkwphKgY+WwSUjHHN4bnECX0tvpgkXq7w=",
-    "lastModified": 1796564768
+    "rev": "133eeafa1a183ba720ab1d5e843cbcb6d8be8dd7",
+    "narHash": "sha256-VgOZ6BWzZLftXuMiRfNi+5WKCbnK1xzxhdRYffCcp0U=",
+    "lastModified": 1796568786
   },
   "plume": {
     "type": "git",
     "url": "https://github.com/sachahjkl/plume",
     "ref": "HEAD",
-    "rev": "f81e6776f8f85202c141872f42a5ecfbc7f326e6",
-    "narHash": "sha256-AIXgFNGODc7FrXUZ6C8yPhh7RbQG4i3NhzJFcjGyLbU=",
-    "lastModified": 1796564680,
+    "rev": "ea388f76a31ca212784116cc4c845f2c5f4f331a",
+    "narHash": "sha256-BraMTWwdFLrA7kG8qjPmjTzfudj4IQJtiqvYqwD//MI=",
+    "lastModified": 1796568798,
     "submodules": true
   },
   "preservation": {
@@ -343,9 +343,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/socle",
     "ref": "HEAD",
-    "rev": "7e9b5fc4202a4e5b8054e2a0c35acc1424124f6c",
-    "narHash": "sha256-m9AhZrhKctQOK7PtGfFzAW8oA4D4qJbtRXVKdQkuXKQ=",
-    "lastModified": 1796564678
+    "rev": "199dec61df448aca6b9d3d6accb9ef0b76cd5813",
+    "narHash": "sha256-7BwfJjr6oaf+hkPfDd6wQlzQmNH13zZ2MhGq/ILhxjE=",
+    "lastModified": 1796568796
   },
   "sops-nix": {
     "type": "github",
