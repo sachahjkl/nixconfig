@@ -54,7 +54,7 @@ Apply these to every task, before you write code:
 
 - While you iterate (a bug, a try, a check), build the fastest variant: no optimisation. Use an optimised build only to measure speed or to check what ships.
 - Run a test instance of a GUI program headless. No window must open on my desktop.
-- Put platform code in files with a system suffix: `*_windows.odin`, `*_linux.odin`, `*_unix.odin`, `*_other.odin`.
+- Put platform code in files with a system suffix: `*_windows.fm`, `*_linux.fm`, `*_unix.fm`, `*_other.fm`.
 - A test waits for a condition with a bound. It never waits for a fixed delay.
 - Tests that measure time are opt-in. Tests that drive real windows are opt-in.
 - Do not edit generated files. Change their source, then regenerate them.
@@ -95,11 +95,11 @@ Treat past sessions as the source of truth, and keep cached notes minimal:
 - Prefer established, well-maintained libraries when they reduce complexity or improve reliability.
 - Do not reimplement common functionality without a clear reason.
 - Use existing project dependencies before writing an implementation or adding packages.
-- If a system is good and more than one of my programs will use it, move it into gui_toolkit. Make it generic and configurable, then use it from each program. Do not implement it again in each program.
-- Write project automation (builds, checks, releases, site, screenshots, CI steps) as commands of the project's Odin tool. Run it with `odin run tools/<tool> -- <command>`. A `build.sh` and a `build.bat` may stay as shortcuts: each only creates the build folder (the compiler does not) and passes its arguments to that command, with no other logic. Do not add other shell, batch, PowerShell, Python or Node scripts. Put the code that several tools share in gui_toolkit.
+- If a system is good and more than one of my programs will use it, move it into trame. Make it generic and configurable, then use it from each program. Do not implement it again in each program.
+- Write project automation (builds, checks, releases, site, screenshots, CI steps) as commands of the project's Formula tool. Run it with `./build/<tool> <command>`. A `build.sh` and a `build.bat` may stay as shortcuts: each only creates the build folder (the compiler does not) and passes its arguments to that command, with no other logic. Do not add other shell, batch, PowerShell, Python or Node scripts. Put the code that several tools share in trame.
 - Check dependency documentation and types before deciding that a dependency lacks a capability.
 - Make architectural decisions for the long term. Do not accept temporary solutions that require later replacement.
-- Reorganise folders, files and the functions in them freely when another hierarchy fits better, in gui_toolkit and in the programs.
+- Reorganise folders, files and the functions in them freely when another hierarchy fits better, in trame and in the programs.
 - After a release of a program that nixconfig installs, once its CI is green: in nixconfig, run `git pull --rebase --autostash`, then `tack update <program>`, commit, push, then deploy house-desktop: `nh os switch --hostname house-desktop --target-host sacha@house-desktop -e passwordless --no-nom .`. `-e passwordless` runs the remote activation with `sudo` without a password prompt, which an agent cannot answer. Never activate the configuration of one host on another: nh refuses `--hostname` of another host without `--target-host`.
 
 ## Interface Design
@@ -135,12 +135,12 @@ Every project has the same set of files. This rule applies to every project, wha
 ## Roadmap
 
 - Keep a `ROADMAP.md` at the root of each project, next to `CHANGELOG.md`. It holds the planned work of that project. Do not keep a project's plans in a global to-do file.
-- If the project has no roadmap, create it during the current work. There is no global to-do file: a plan that touches several programs goes in the roadmap of gui_toolkit.
+- If the project has no roadmap, create it during the current work. There is no global to-do file: a plan that touches several programs goes in the roadmap of trame.
 - Write plain Markdown that a reader understands without a tool: no YAML, no front matter, no metadata fields.
 - Use this shape: the title `# Roadmap`, then the sections `## Now`, `## Next` and `## Later`, in this order. Each section is a list. Give no dates.
 - An optional last section `## Maybe` holds what may be done one day and is not decided: each entry says the ways open and what each waits for.
 - Start each entry with a short bold summary, then one or two sentences on what it gives the user. If a design exists, link its intent file in `src/md`.
-- A work that touches several programs goes in the roadmap of gui_toolkit.
+- A work that touches several programs goes in the roadmap of trame.
 - When a work is done, remove its entry in the same commit as its changelog fragment.
 - The project's tool checks the format of `ROADMAP.md`, as it checks the changelog.
 - When you apply this rule in a project for the first time, add a `## Roadmap` section to the `AGENTS.md` of that project. It states these rules for the project.

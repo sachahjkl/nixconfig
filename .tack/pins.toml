@@ -63,7 +63,7 @@ url = "git+https://codeberg.org/wvhulle/bootvine"
 [inputs.bootvine.follows]
 nixpkgs = "nixpkgs"
 
-# Keep the gui_toolkit apps on their pinned nixpkgs 26.05 so odin, gt-native, and
+# Keep the trame apps on their pinned nixpkgs 26.05 so formula, trame-native, and
 # the release packages substitute directly from https://cache.froment.software.
 [inputs.classeur]
 url = "git+https://github.com/sachahjkl/classeur?submodules=1"
@@ -140,7 +140,7 @@ url = "github:nix-community/home-manager/release-26.11"
 nixpkgs = "nixpkgs"
 
 # inspecteur, the task manager of the Windows 7 configuration.
-# git+https for the gui_toolkit submodule: a github: URL leaves it out.
+# git+https for the trame submodule: a github: URL leaves it out.
 # classeur, papier, cliche, feuille and socle use git+https for the same reason.
 [inputs.inspecteur]
 url = "git+https://github.com/sachahjkl/inspecteur?submodules=1"

@@ -1,6 +1,6 @@
 # Windows VM
 
-The homelab runs Windows 11 for the coding agents: the Windows tests and builds of gui_toolkit (D3D11 on WARP, the DXBC shaders that only `D3DCompile` writes) run there over ssh, without a GitHub CI run. The module is `services/windows-vm.mod.nix`; the setup inside Windows is `services/windows-vm/setup.ps1`.
+The homelab runs Windows 11 for the coding agents: the Windows tests and builds of trame (D3D12 on WARP) run there over ssh, without a GitHub CI run. The module is `services/windows-vm.mod.nix`; the setup inside Windows is `services/windows-vm/setup.ps1`.
 
 ## Decisions
 
@@ -16,6 +16,6 @@ The homelab runs Windows 11 for the coding agents: the Windows tests and builds 
 
 - The OpenSSH server comes from the pinned Win32-OpenSSH MSI, not the Windows capability: the capability downloads from Windows Update, and with `NoAutoUpdate` set it hung.
 - The OEM folder is a store path mounted at `/oem`. dockur copies it into Windows only during the installation: a change of `setup.ps1` reaches an installed VM only by copying the script and running it again, or by a new installation.
-- `setup.ps1` is idempotent. It takes `-OdinTag` and `-OdinSha256`: when gui_toolkit moves to a new Odin, run it again with the new pin. `C:\tools\odin` is a junction to the current version.
+- `setup.ps1` is idempotent. It takes `-OdinTag` and `-OdinSha256`: when Wren's WASM32 JS engine moves to a new Odin, run it again with the new pin. `C:\tools\odin` is a junction to the current version.
 - The disk image lives on Btrfs with copy-on-write off (`chattr +C` through tmpfiles), else every guest write fragments the file.
 - A program started from ssh runs in a non-interactive session. Tests that need the desktop run in the logged-on session of `dev` (auto-logon) through a scheduled task.

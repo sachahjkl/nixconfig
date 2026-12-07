@@ -142,7 +142,7 @@ lib.systems.nixosSystem "homelab" {
         credentialsSopsFile = self + /secrets/homelab.yaml;
       };
 
-      # Windows 11 for the Windows builds and tests of gui_toolkit (docs/md/windows-vm.md).
+      # Windows 11 for the Windows builds and tests of trame (docs/md/windows-vm.md).
       windowsVm = {
         enable = true;
         dataDir = "/data/VMs/windows";
