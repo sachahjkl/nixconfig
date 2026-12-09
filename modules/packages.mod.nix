@@ -42,6 +42,15 @@
         chmod +x $out/bin/nh
       '';
     };
+
+    # The NixOS snowflake drawn in braille dots, in the colours of the official logo. chafa draws
+    # it from the SVG at build time; the blank lines it pads around the image are removed.
+    fastfetchLogo = pkgs.runCommand "fastfetch-nixos-braille" {nativeBuildInputs = [pkgs.chafa];} ''
+      chafa --format symbols --symbols braille --fg-only --colors 256 --size 36x16 \
+        ${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg \
+        | sed -e 's/\x1b\[?25[lh]//g' \
+        | awk '{ text = $0; gsub(/\x1b\[[0-9;]*m/, "", text) } text ~ /[^ ]/' > $out
+    '';
   in {
     imports = [
       self.nixosModules.bat
@@ -66,6 +75,15 @@
             dates = "weekly";
             extraArgs = "--keep-since 14d --keep 5";
           };
+        };
+      };
+
+      # fastfetch reads $XDG_CONFIG_DIRS/fastfetch/config.jsonc when the user has no config.
+      environment.etc."xdg/fastfetch/config.jsonc".text = builtins.toJSON {
+        logo = {
+          type = "file-raw";
+          source = fastfetchLogo;
+          padding.right = 2;
         };
       };
 
