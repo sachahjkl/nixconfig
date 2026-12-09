@@ -42,9 +42,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/ardoise",
     "ref": "HEAD",
-    "rev": "544435246d200885f06b4ad98d1d1649430bea99",
-    "narHash": "sha256-Qdf+I4LwxByHNmuiJMxzN/SlqD4KPuUX5YbGHIt7nig=",
-    "lastModified": 1796626163,
+    "rev": "391ef01b7c5e258081d77726d7468b7da71cd9cb",
+    "narHash": "sha256-7UBEmkLnOSrcJpsDvWy1AMDKV/tE0A8ca3bcTBCksw4=",
+    "lastModified": 1796804717,
     "submodules": true
   },
   "bootvine": {

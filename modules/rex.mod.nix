@@ -43,11 +43,23 @@
         # owner's personal server: every session, local or over ssh://, then reaches it, and it
         # outlives logouts without linger. The unit sets the same directory for itself.
         environment.sessionVariables.REX_RUNTIME_DIR = "/run/rex";
+
+        # The server runs as userName and writes hosts/everywhere.json under /var/lib/rex/overlay.
+        systemd.tmpfiles.rules = [
+          "d /var/lib/rex 0750 ${userName} ${rexCfg.group} -"
+        ];
       })
 
       # Sessions survive a reboot only if their state does.
       (lib.optionalAttrs hasPreservationDirs {
-        persist.system.directories = lib.mkIf cfg.server.enable ["/var/lib/rex"];
+        persist.system.directories = lib.mkIf cfg.server.enable [
+          {
+            directory = "/var/lib/rex";
+            user = userName;
+            inherit (rexCfg) group;
+            mode = "0750";
+          }
+        ];
       })
     ];
   };
