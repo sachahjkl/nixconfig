@@ -134,15 +134,14 @@ in {
 
     (lib.optionalAttrs (hasHjemUsers && hasUserName) {
       hjem.users.${config.userName} = {
-        # Point each shell at the account's runtime folder, where the user manager, its bus and
-        # the moshi-hook socket live. SSH and Mosh shells get no XDG_RUNTIME_DIR from PAM, and
-        # the shells of Rex terminals inherit /run/rex from the Rex server unit. With either,
-        # `systemctl --user` finds no bus and the Moshi CLI misses its daemon socket. Rex clients
-        # still find their server through REX_RUNTIME_DIR.
+        # SSH and Mosh shells here do not get XDG_RUNTIME_DIR from PAM. Without it,
+        # the Moshi CLI looks for /tmp/moshi-hook.sock instead of the daemon socket.
         files.".config/fish/conf.d/xdg-runtime-dir.fish".text = ''
-          set -l runtime_dir "/run/user/"(id -u)
-          if test "$XDG_RUNTIME_DIR" != "$runtime_dir"; and test -d "$runtime_dir"
-            set -gx XDG_RUNTIME_DIR "$runtime_dir"
+          if not set -q XDG_RUNTIME_DIR
+            set -l runtime_dir "/run/user/"(id -u)
+            if test -d "$runtime_dir"
+              set -gx XDG_RUNTIME_DIR "$runtime_dir"
+            end
           end
         '';
 

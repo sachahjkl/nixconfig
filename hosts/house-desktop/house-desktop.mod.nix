@@ -35,6 +35,7 @@ lib.systems.nixosSystem "house-desktop" {
     };
 
     rex.server.enable = true;
+    users.users.${config.userName}.uid = 1000;
 
     gaming.steam.gamescopeSession.enable = true;
     gaming.streaming.sunshine = {

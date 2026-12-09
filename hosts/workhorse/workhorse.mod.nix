@@ -59,6 +59,8 @@ lib.systems.nixosSystem "workhorse" {
     };
 
     rex.server.enable = true;
+    # The deploy user took 1000 at installation.
+    users.users.${config.userName}.uid = 1001;
 
     # A desktop of its own for the agents' browser: XFCE on a virtual display from boot, Brave
     # in it with the user's synced profile, and the browse relay that the extension and the

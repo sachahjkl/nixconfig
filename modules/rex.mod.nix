@@ -36,7 +36,34 @@
           user = userName;
         };
 
-        users.users.${userName}.extraGroups = [rexCfg.group];
+        users.users.${userName} = {
+          extraGroups = [rexCfg.group];
+          # The terminals get the account's runtime folder (below), so it must exist from boot
+          # and outlive logouts, as the server does.
+          linger = true;
+        };
+
+        assertions = [
+          {
+            assertion = config.users.users.${userName}.uid != null;
+            message = "rex.server needs a fixed uid for ${userName}: its terminals get /run/user/<uid>.";
+          }
+        ];
+
+        systemd.services.rex = let
+          runtimeUnit = "user-runtime-dir@${toString config.users.users.${userName}.uid}.service";
+        in {
+          # The upstream unit sets XDG_RUNTIME_DIR to /run/rex, and every terminal inherits it:
+          # `systemctl --user`, the user bus and the moshi-hook socket are then not found. Give
+          # the terminals the account's own runtime folder. The server finds /run/rex through
+          # REX_RUNTIME_DIR, as the login server does.
+          environment.XDG_RUNTIME_DIR = lib.mkForce "/run/user/${toString config.users.users.${userName}.uid}";
+          requires = [runtimeUnit];
+          after = [runtimeUnit];
+          # A restart ends the open terminals: a switch must not cut them. A change applies at the
+          # next restart of the server or the next boot.
+          restartIfChanged = false;
+        };
 
         # A client looks for the account's personal server under $XDG_RUNTIME_DIR/rex and
         # starts one there if none runs. This server runs as the owner, so make it the
