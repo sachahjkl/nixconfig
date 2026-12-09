@@ -83,8 +83,45 @@
         logo = {
           type = "file-raw";
           source = fastfetchLogo;
+          # A raw file holds escape codes, so fastfetch cannot measure it: give the size of chafa's
+          # canvas (36 columns), and the 14 lines left after the blank ones are removed.
+          width = 36;
+          height = 14;
           padding.right = 2;
         };
+        # A config file without "modules" shows none: this is fastfetch's default list
+        # (fastfetch --gen-config).
+        modules = [
+          "title"
+          "separator"
+          "os"
+          "host"
+          "kernel"
+          "uptime"
+          "packages"
+          "shell"
+          "display"
+          "de"
+          "wm"
+          "wmtheme"
+          "theme"
+          "icons"
+          "font"
+          "cursor"
+          "terminal"
+          "terminalfont"
+          "cpu"
+          "gpu"
+          "memory"
+          "swap"
+          "disk"
+          "localip"
+          "battery"
+          "poweradapter"
+          "locale"
+          "break"
+          "colors"
+        ];
       };
 
       environment.systemPackages = with pkgs; [
