@@ -108,8 +108,9 @@
                 SetEnv COLORTERM=truecolor TERM=xterm-256color
                 UserKnownHostsFile ~/.ssh/known_hosts
 
+              # deploy-rs and the Nix builders name their own user; this one is for shells and Rex.
               Host homelab
-                User deploy
+                User ${config.userName}
                 IdentitiesOnly yes
                 IdentityFile ~/.ssh/far-from-home
 
