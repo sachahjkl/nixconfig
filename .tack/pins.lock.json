@@ -209,9 +209,9 @@
     "type": "github",
     "owner": "sachahjkl",
     "repo": "modus",
-    "rev": "b7b54c694e34f33bf08ef46dead1ef76be776c2e",
-    "narHash": "sha256-vh7HaugcFjkIb48zmeBkUzyETSa6PNHkzd4IRzxbZYs=",
-    "lastModified": 1796817440,
+    "rev": "9126da9666636377f935bee82e923e9543a7fe6d",
+    "narHash": "sha256-RBv34+pAvR8Xj0LOPT8mqShtV+AgnrAWHNKEUFsPH4E=",
+    "lastModified": 1796817698,
     "public": true
   },
   "mt7927": {
