@@ -31,6 +31,7 @@
         services.rex = {
           enable = true;
           socketActivation = true;
+          tailscaleServe.enable = config.services.tailscale.enable;
           # The server runs each terminal as its own account. As the rex system account, a
           # terminal has no home, no dotfiles and no sudo. As the owner, it is the owner's shell.
           user = userName;
