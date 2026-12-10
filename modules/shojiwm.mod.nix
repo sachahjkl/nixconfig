@@ -111,8 +111,9 @@
       persist = {
         # settings.json, beside the links: what the Control Panel, the pins and
         # the notification area change. Hokum's config.kdl too: its theme, its
-        # corner, its modules and Do not disturb.
-        user.directories = [".config/shojiwm" ".config/hokum"];
+        # corner, its modules and Do not disturb. Notes: the desktop's sticky
+        # notes, one text file each; without it they were gone at each boot.
+        user.directories = [".config/shojiwm" ".config/hokum" "Notes"];
 
         system.directories = lib.mkIf greeter.enable [
           {
