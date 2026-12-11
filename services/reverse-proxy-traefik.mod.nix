@@ -76,6 +76,8 @@
               };
               websecure = {
                 address = "${cfg.address}:443";
+                # ShareX and browser file uploads stream large videos in one request beyond Traefik's 60s default.
+                transport.respondingTimeouts.readTimeout = "1h";
                 http = {
                   tls.certResolver = "cloudflare";
                   # Every route on this entry point, from every provider, compresses its responses.

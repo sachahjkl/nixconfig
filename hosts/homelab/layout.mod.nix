@@ -90,6 +90,7 @@ _: {
           "d ${cfg.dataRoot}/Media/Movies 2775 root users -"
           "d ${cfg.dataRoot}/Media/Series 2775 root users -"
           "d ${cfg.dataRoot}/Secrets 0770 root users -"
+          "d ${cfg.dataRoot}/Share 2775 root users -"
           "d ${cfg.dataRoot}/VMs 2775 root users -"
         ];
       };

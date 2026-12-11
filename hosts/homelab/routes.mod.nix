@@ -146,6 +146,12 @@
           upstreamPort = 8082;
         };
 
+        "share.sacha.house" = {
+          upstreamHost = "127.0.0.1";
+          upstreamPort = config.services.copyparty.port;
+          robotsNoIndex = true;
+        };
+
         # Hommage (OGF prototype) on k3s: the in-cluster ingress routes by host name.
         "hommage.sacha.house" = k3sIngress // {robotsNoIndex = true;};
         "vitrine.hommage.sacha.house" = k3sIngress // {robotsNoIndex = true;};

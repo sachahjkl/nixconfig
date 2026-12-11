@@ -21,6 +21,7 @@ lib.systems.nixosSystem "homelab" {
       self.nixosModules.sqliteSnapshots
       self.nixosModules.homelabSecrets
       self.nixosModules.reverseProxy
+      self.nixosModules.copyparty
       self.nixosModules.filebrowser
       self.nixosModules.webTerminal
       self.nixosModules.githubRunner
@@ -34,7 +35,7 @@ lib.systems.nixosSystem "homelab" {
       self.nixosModules.windowsVm
     ];
 
-    extraUserGroups = ["docker"];
+    extraUserGroups = ["docker" "copyparty"];
     homeDirectory = "/data/Home/sacha";
     # /tmp is already on the persistent @data-tmp Btrfs subvolume.
     persist.tmpDisk.enable = false;
@@ -87,6 +88,14 @@ lib.systems.nixosSystem "homelab" {
       thermalGuard = {
         enable = true;
         criticalAction = "poweroff";
+      };
+
+      copyparty = {
+        enable = true;
+        domain = "share.sacha.house";
+        filesDir = "/data/Share/copyparty";
+        stateDir = "/data/Services/copyparty";
+        sopsFile = self + /secrets/homelab.yaml;
       };
 
       filebrowser = {
@@ -182,6 +191,7 @@ lib.systems.nixosSystem "homelab" {
           "/data/Backups/openbao"
           "/data/Backups/sqlite"
           "/data/Services"
+          "/data/Share"
           "/data/Docker/appdata"
           "/data/Docker/data/Secrets"
           "/data/Docker/storage/volumes"
@@ -206,14 +216,22 @@ lib.systems.nixosSystem "homelab" {
           "/data/Services/k3s/pod-logs"
           # Registry images are rebuilt from their repositories.
           "/data/Services/registry"
+          # Copyparty thumbnails regenerate on demand; live SQLite files are snapshotted below.
+          "/data/Services/copyparty/db"
+          "/data/Services/copyparty/hist"
+          "/data/Services/copyparty/shares.db*"
         ];
       };
 
-      # Live SQLite databases of Nomad applications, copied consistently before each Restic run.
+      # Live SQLite databases, copied consistently before each Restic run.
       sqliteSnapshots = {
         enable = true;
         directory = "/data/Backups/sqlite";
-        databases.petitpecule = "/data/Services/nomad/volumes/*/petitpecule.db";
+        databases = {
+          petitpecule = "/data/Services/nomad/volumes/*/petitpecule.db";
+          copyparty-up2k = "/data/Services/copyparty/db/*/up2k.db";
+          copyparty-shares = "/data/Services/copyparty/shares.db";
+        };
       };
     };
 

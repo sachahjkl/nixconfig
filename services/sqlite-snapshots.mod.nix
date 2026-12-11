@@ -56,10 +56,12 @@ _: {
         script = ''
           set -euo pipefail
 
+          shopt -s nullglob
+
           snapshot() {
             local name="$1" pattern="$2"
-            local -a matches=()
-            mapfile -t matches < <(compgen -G "$pattern" || true)
+            # shellcheck disable=SC2206
+            local -a matches=($pattern)
             if [ "''${#matches[@]}" -eq 0 ]; then
               echo "Warning: $name: no database matches $pattern, skipped" >&2
               return
