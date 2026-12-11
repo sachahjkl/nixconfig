@@ -148,7 +148,7 @@
 
         "share.sacha.house" = {
           upstreamHost = "127.0.0.1";
-          upstreamPort = config.services.copyparty.port;
+          upstreamPort = config.services.ziplinePlatform.port;
           robotsNoIndex = true;
         };
 

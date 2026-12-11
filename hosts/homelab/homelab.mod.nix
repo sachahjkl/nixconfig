@@ -21,7 +21,7 @@ lib.systems.nixosSystem "homelab" {
       self.nixosModules.sqliteSnapshots
       self.nixosModules.homelabSecrets
       self.nixosModules.reverseProxy
-      self.nixosModules.copyparty
+      self.nixosModules.ziplinePlatform
       self.nixosModules.filebrowser
       self.nixosModules.webTerminal
       self.nixosModules.githubRunner
@@ -35,7 +35,7 @@ lib.systems.nixosSystem "homelab" {
       self.nixosModules.windowsVm
     ];
 
-    extraUserGroups = ["docker" "copyparty"];
+    extraUserGroups = ["docker" "zipline"];
     homeDirectory = "/data/Home/sacha";
     # /tmp is already on the persistent @data-tmp Btrfs subvolume.
     persist.tmpDisk.enable = false;
@@ -90,11 +90,11 @@ lib.systems.nixosSystem "homelab" {
         criticalAction = "poweroff";
       };
 
-      copyparty = {
+      ziplinePlatform = {
         enable = true;
         domain = "share.sacha.house";
-        filesDir = "/data/Share/copyparty";
-        stateDir = "/data/Services/copyparty";
+        filesDir = "/data/Share/zipline";
+        snapshotDir = "/data/Backups/zipline";
         sopsFile = self + /secrets/homelab.yaml;
       };
 
@@ -190,6 +190,7 @@ lib.systems.nixosSystem "homelab" {
           "/data/Backups/niks3"
           "/data/Backups/openbao"
           "/data/Backups/sqlite"
+          "/data/Backups/zipline"
           "/data/Services"
           "/data/Share"
           "/data/Docker/appdata"
@@ -216,28 +217,23 @@ lib.systems.nixosSystem "homelab" {
           "/data/Services/k3s/pod-logs"
           # Registry images are rebuilt from their repositories.
           "/data/Services/registry"
-          # Copyparty thumbnails regenerate on demand; live SQLite files are snapshotted below.
-          "/data/Services/copyparty/db"
-          "/data/Services/copyparty/hist"
-          "/data/Services/copyparty/shares.db*"
+          # Zipline thumbnails regenerate on demand; partial upload chunks are transient.
+          "/data/Share/zipline/.tmp"
+          "/data/Share/zipline/.thumbnail*"
         ];
       };
 
-      # Live SQLite databases, copied consistently before each Restic run.
+      # Live SQLite databases of Nomad applications, copied consistently before each Restic run.
       sqliteSnapshots = {
         enable = true;
         directory = "/data/Backups/sqlite";
-        databases = {
-          petitpecule = "/data/Services/nomad/volumes/*/petitpecule.db";
-          copyparty-up2k = "/data/Services/copyparty/db/*/up2k.db";
-          copyparty-shares = "/data/Services/copyparty/shares.db";
-        };
+        databases.petitpecule = "/data/Services/nomad/volumes/*/petitpecule.db";
       };
     };
 
     systemd.services.restic-backup = {
-      requires = ["niks3-db-snapshot.service" "openbao-snapshot.service" "sqlite-snapshots.service"];
-      after = ["niks3-db-snapshot.service" "openbao-snapshot.service" "sqlite-snapshots.service"];
+      requires = ["niks3-db-snapshot.service" "openbao-snapshot.service" "sqlite-snapshots.service" "zipline-db-snapshot.service"];
+      after = ["niks3-db-snapshot.service" "openbao-snapshot.service" "sqlite-snapshots.service" "zipline-db-snapshot.service"];
     };
 
     system.autoUpgrade = {
