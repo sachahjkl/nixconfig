@@ -153,25 +153,16 @@
       settings = cfg.initialCliSettings;
     };
 
-    upstreamOpencode = self.packages.${pkgs.stdenv.hostPlatform.system}.opencode2;
+    upstreamOpencode = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode;
     mcpNixos = pkgs.mcp-nixos;
 
-    opencodeWrapper = pkgs.writeShellScriptBin "opencode" ''
+    wrappedOpenCode = pkgs.writeShellScriptBin "opencode" ''
       export PATH="${lib.makeBinPath [mcpNixos]}:$PATH"
       # The Agent SDK labels requests sdk-ts when this is unset, and Anthropic then drains the
       # 5-hour plan limit about twice as fast (anomalyco/opencode#61072).
       export CLAUDE_CODE_ENTRYPOINT="''${CLAUDE_CODE_ENTRYPOINT:-opencode}"
       exec ${lib.getExe upstreamOpencode} "$@"
     '';
-
-    wrappedOpenCode = pkgs.symlinkJoin {
-      name = "opencode-wrapped";
-      paths = [opencodeWrapper];
-      postBuild = ''
-        ln -s opencode $out/bin/opencode2
-      '';
-      meta.mainProgram = "opencode";
-    };
 
     opencodeServer = pkgs.writeShellScript "opencode-server" (''
         set -eu
@@ -210,13 +201,6 @@
       ${lib.getExe upstreamOpencode} --completions fish > $out/share/fish/vendor_completions.d/opencode.fish
       ${lib.getExe upstreamOpencode} --completions bash > $out/share/bash-completion/completions/opencode
       ${lib.getExe upstreamOpencode} --completions zsh > $out/share/zsh/site-functions/_opencode
-
-      sed 's/opencode/opencode2/g' $out/share/fish/vendor_completions.d/opencode.fish \
-        > $out/share/fish/vendor_completions.d/opencode2.fish
-      sed 's/opencode/opencode2/g' $out/share/bash-completion/completions/opencode \
-        > $out/share/bash-completion/completions/opencode2
-      sed 's/opencode/opencode2/g' $out/share/zsh/site-functions/_opencode \
-        > $out/share/zsh/site-functions/_opencode2
     '';
   in {
     options.opencode = {
@@ -238,7 +222,7 @@
         description = "Settings used only when the writable OpenCode CLI configuration is first created.";
       };
 
-      session.enable = mkEnableOption "the OpenCode server (opencode2 serve --service) as a service of the user's graphical session";
+      session.enable = mkEnableOption "the OpenCode server (opencode serve --service) as a service of the user's graphical session";
 
       server = {
         enable = mkEnableOption "OpenCode API and web server";
