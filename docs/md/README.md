@@ -30,6 +30,8 @@ This folder records the intent of this configuration: the purpose, the design de
   The user selects one login by ID in a terminal. Require the exact HTTPS origin on the item to prevent a work SSO password from reaching a relying site. Copy only the username and password. Repeat the import after a password change.
 
 - **tack, not flake.lock.** The inputs are tack pins in `.tack/`. Update them with `nix run .#update` or `tack update <pin>`. Do not rely on `flake.lock`.
+  The lock names patched sources by store path. CI builds `.tack`'s `_patched` output before evaluating the flake.
+  Keep the output link outside the checkout so the flake cannot include it.
 - **`path:` flake references.** Use `path:$PWD` with `--no-write-lock-file` during development. A `git+file` reference ignores untracked files, so a new module is invisible to the evaluation.
 - **deploy-rs for the homelab.** `nix run .#deploy` pushes the homelab configuration over ssh as the `deploy` user, then activates it as root. The flake checks include the deploy-rs checks. A local `nixos-rebuild` on the homelab also works.
 - **`/var/lib/nixos` is mounted in the initrd.** Since NixOS 26.11 the activation runs in the initrd. It reads the uid and gid maps there; if they are absent, it gives new ids to the dynamic accounts and groups, and the files on disk keep the old ones. A `switch` then writes the new ids into the maps. To repair a host, install the fix with a boot activation and reboot, before any `switch`.
