@@ -14,6 +14,8 @@ This folder records the intent of this configuration: the purpose, the design de
 
 ## Subtleties
 
+- **Bitwarden CLI on workstations.** The CLI works without a desktop window. Keep personal and work accounts in separate data directories. Browser automation uses its own site-specific secrets.
+
 - **tack, not flake.lock.** The inputs are tack pins in `.tack/`. Update them with `nix run .#update` or `tack update <pin>`. Do not rely on `flake.lock`.
 - **`path:` flake references.** Use `path:$PWD` with `--no-write-lock-file` during development. A `git+file` reference ignores untracked files, so a new module is invisible to the evaluation.
 - **deploy-rs for the homelab.** `nix run .#deploy` pushes the homelab configuration over ssh as the `deploy` user, then activates it as root. The flake checks include the deploy-rs checks. A local `nixos-rebuild` on the homelab also works.

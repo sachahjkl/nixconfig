@@ -7,6 +7,7 @@ _: {
   }: let
     desktopEssentials = with pkgs; [
       baobab
+      bitwarden-cli
       hunspell
       hunspellDicts.en-us
       hunspellDicts.fr-any
@@ -72,9 +73,15 @@ _: {
         gnome-text-editor
       ]);
 
+    environment.shellAliases = {
+      bw-perso = ''BITWARDENCLI_APPDATA_DIR="$HOME/.config/Bitwarden CLI/perso" bw'';
+      bw-catamania = ''BITWARDENCLI_APPDATA_DIR="$HOME/.config/Bitwarden CLI/catamania" bw'';
+    };
+
     persist.user = {
       directories = [
         ".audacity-data"
+        ".config/Bitwarden CLI"
         # The Froment Software programs (Tower, papier, classeur, cliche...): their
         # settings, data and state, which the root's tmpfs lost at each boot.
         ".config/FromentSoftware"
