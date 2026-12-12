@@ -11,8 +11,14 @@
   email = "sacha@sacha.house";
 
   homelab = {
+    syncthingID = "H5ICYSX-L6CJ4RT-X7AVVUV-OYCL3GM-XZ2ZVIH-W74CP62-XSAQSDP-JBZNYQI";
     lan = "192.168.50.22";
     tailnet = "100.106.51.80";
+  };
+
+  house-desktop = {
+    tailnet = "100.95.98.54";
+    syncthingID = "RX2VB4J-MYNDZJP-HSX7CTE-AIQW6PG-5QPGELK-BXF5ERK-XVYVWJD-CKZWAQJ";
   };
 
   workhorse = {

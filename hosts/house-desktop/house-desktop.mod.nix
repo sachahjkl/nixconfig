@@ -4,10 +4,23 @@
   ...
 }:
 lib.systems.nixosSystem "house-desktop" {
-  module = {config, ...}: {
+  module = {
+    config,
+    pkgs,
+    ...
+  }: let
+    browser = ".config/BraveSoftware/Brave-Origin";
+    manifest = "org.keepassxc.keepassxc_browser.json";
+    initialSettings = pkgs.writeText "keepassxc.ini" ''
+      [Browser]
+      Enabled=true
+      UpdateBinaryPath=false
+    '';
+  in {
     imports = [
       self.diskoConfigurations.house-desktop
       self.nixosModules.workstation
+      self.nixosModules.keepassSync
       self.nixosModules.hyprland
       self.nixosModules.papier
       self.nixosModules.feuille
@@ -22,6 +35,12 @@ lib.systems.nixosSystem "house-desktop" {
       self.nixosModules.mt7927
       self.nixosModules.house-desktop-hardware
     ];
+
+    persist.user.directories = [".config/keepassxc"];
+    systemd.tmpfiles.rules = [
+      "C ${config.homeDirectory}/.config/keepassxc/keepassxc.ini 0600 ${config.userName} users - ${initialSettings}"
+    ];
+    hjem.users.${config.userName}.files."${browser}/NativeMessagingHosts/${manifest}".source = "${pkgs.keepassxc}/etc/chromium/native-messaging-hosts/${manifest}";
 
     # This session over VNC, and an XFCE desktop of its own in a browser:
     # from the local network and Tailscale only.

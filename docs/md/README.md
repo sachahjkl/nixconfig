@@ -17,6 +17,9 @@ This folder records the intent of this configuration: the purpose, the design de
 
 ## Subtleties
 
+- **KeePassXC replicas.** The desktop and homelab share only a private folder of encrypted databases over Tailscale. Each keeps its own Syncthing identity in persistent local state. Keep the desktop copy under Documents so it survives a reboot without the server. Restic covers the server folder through its parent. Retain remote file versions as well: deletion propagates before the next backup. Syncthing cannot merge entries. Preserve conflict copies for KeePassXC to merge.
+- **Browser access.** Brave Origin needs its own native messaging directory. Link the KeePassXC package manifest there so updates keep the proxy path valid. Seed the browser setting only on first use. Pairing belongs to the user.
+
 - **Bitwarden CLI on workstations.** The CLI works without a desktop window. Keep personal and work accounts in separate data directories. Browser automation uses its own site-specific secrets.
   The user selects one login by ID in a terminal. Require the exact HTTPS origin on the item to prevent a work SSO password from reaching a relying site. Copy only the username and password. Repeat the import after a password change.
 

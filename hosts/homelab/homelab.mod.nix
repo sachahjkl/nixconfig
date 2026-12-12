@@ -18,6 +18,7 @@ lib.systems.nixosSystem "homelab" {
       self.nixosModules.observabilityStack
       self.nixosModules.homelabShares
       self.nixosModules.resticBackup
+      self.nixosModules.keepassSync
       self.nixosModules.sqliteSnapshots
       self.nixosModules.homelabSecrets
       self.nixosModules.reverseProxy
@@ -37,6 +38,14 @@ lib.systems.nixosSystem "homelab" {
 
     extraUserGroups = ["docker" "zipline"];
     homeDirectory = "/data/Home/sacha";
+    assertions = [
+      {
+        assertion =
+          config.services.resticBackup.enable
+          && builtins.elem (builtins.dirOf config.services.syncthing.settings.folders.keepassxc.path) config.services.resticBackup.paths;
+        message = "Restic must back up the parent of the KeePassXC folder.";
+      }
+    ];
     # /tmp is already on the persistent @data-tmp Btrfs subvolume.
     persist.tmpDisk.enable = false;
 
