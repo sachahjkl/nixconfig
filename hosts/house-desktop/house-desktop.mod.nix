@@ -11,6 +11,7 @@ lib.systems.nixosSystem "house-desktop" {
   }: let
     browser = ".config/BraveSoftware/Brave-Origin";
     manifest = "org.keepassxc.keepassxc_browser.json";
+    setOption = option: "${pkgs.crudini}/bin/crudini --set %h/.config/keepassxc/keepassxc.ini ${option}";
     initialSettings = pkgs.writeText "keepassxc.ini" ''
       [Browser]
       Enabled=true
@@ -37,6 +38,25 @@ lib.systems.nixosSystem "house-desktop" {
     ];
 
     persist.user.directories = [".config/keepassxc"];
+    systemd.user.services.keepassxc-tray = {
+      description = "Keep KeePassXC available in the system tray";
+      wantedBy = ["graphical-session.target"];
+      partOf = ["graphical-session.target"];
+      after = ["graphical-session.target"];
+      unitConfig.ConditionUser = config.userName;
+      serviceConfig = {
+        UMask = "0077";
+        ExecStartPre = map setOption [
+          "GUI ShowTrayIcon true"
+          "GUI MinimizeOnStartup true"
+          "GUI MinimizeToTray true"
+          "GUI MinimizeOnClose true"
+          "SSHAgent Enabled false"
+          "FdoSecrets Enabled false"
+        ];
+        ExecStart = "${pkgs.keepassxc}/bin/keepassxc --minimized";
+      };
+    };
     systemd.tmpfiles.rules = [
       "C ${config.homeDirectory}/.config/keepassxc/keepassxc.ini 0600 ${config.userName} users - ${initialSettings}"
     ];

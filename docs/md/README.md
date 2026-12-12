@@ -17,6 +17,8 @@ This folder records the intent of this configuration: the purpose, the design de
 
 ## Subtleties
 
+- **Desktop keyring.** Brave Origin depends on the existing GNOME Keyring profile key. Keep it as the sole Secret Service provider. Start KeePassXC in the tray for browser access. Closing the window hides it without changing its lock policy. The YubiKey SSH setup remains independent.
+
 - **Android pairing.** Both NixOS replicas contact the Pixel directly at its Tailscale address. Use the same folder ID on all three devices so the phone can sync with either replica when the other is offline.
 
 - **KeePassXC replicas.** The desktop and homelab share only a private folder of encrypted databases over Tailscale. Each keeps its own Syncthing identity in persistent local state. Keep the desktop copy under Documents so it survives a reboot without the server. Restic covers the server folder through its parent. Retain remote file versions as well: deletion propagates before the next backup. Syncthing cannot merge entries. Preserve conflict copies for KeePassXC to merge.
