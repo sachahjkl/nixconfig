@@ -275,9 +275,9 @@
     "type": "github",
     "owner": "sachahjkl",
     "repo": "opencode-plugins",
-    "rev": "83e208ec8a8924f02401cd8a6b29914232c31d60",
-    "narHash": "sha256-9CFkyR9Y/zTcZkl0zt1BpCCpkvwF8/SMylHlEC5vK+Y=",
-    "lastModified": 1797101294,
+    "rev": "edad4c89fb1de4c2c3010b3b67b1119b8616fea1",
+    "narHash": "sha256-M4F9veLWfySnW7XvJ86v4XekuCLM3iihG2kkQ43reUA=",
+    "lastModified": 1797104066,
     "public": true
   },
   "papier": {
