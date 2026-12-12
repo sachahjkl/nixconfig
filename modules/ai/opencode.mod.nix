@@ -147,6 +147,9 @@
       inherit (cfg) settings;
     };
     opencodeAgents = self.lib.opencode.mkOpenCodeAgents pkgs;
+    projectPlugin = pkgs.writeText "keepassxc.ts" ''
+      export { default } from "${extensionDirectory}/plugins/keepassxc/index.ts";
+    '';
     opencodeCliConfig = self.lib.opencode.mkOpenCodeCliConfig {
       inherit (config) homeDirectory;
       inherit pkgs;
@@ -298,16 +301,21 @@
 
       systemd = {
         user = {
-          tmpfiles.users.${config.userName}.rules = [
-            "d ${config.homeDirectory}/.config/opencode 0700 - - -"
-            "d ${extensionDirectory} 0700 - - -"
-            "L+ ${config.homeDirectory}/.config/opencode/AGENTS.md - - - - ${opencodeAgents}"
-            "C ${config.homeDirectory}/.config/opencode/cli.json 0644 - - - ${opencodeCliConfig}"
-            "L+ ${extensionDirectory}/skills - - - - ${inputs.skills}"
-            # The plugins (sachahjkl/opencode-plugins) at a stable path for the "plugins" list of opencode.jsonc:
-            # ${extensionDirectory}/plugins/{session-mail,secrets,google-ai-plan}.
-            "L+ ${extensionDirectory}/plugins - - - - ${inputs.opencode-plugins.packages.${pkgs.stdenv.hostPlatform.system}.default}"
-          ];
+          tmpfiles.users.${config.userName}.rules =
+            [
+              "d ${config.homeDirectory}/.config/opencode 0700 - - -"
+              "d ${extensionDirectory} 0700 - - -"
+              "L+ ${config.homeDirectory}/.config/opencode/AGENTS.md - - - - ${opencodeAgents}"
+              "C ${config.homeDirectory}/.config/opencode/cli.json 0644 - - - ${opencodeCliConfig}"
+              "L+ ${extensionDirectory}/skills - - - - ${inputs.skills}"
+              # The plugins (sachahjkl/opencode-plugins) at a stable path for the "plugins" list of opencode.jsonc:
+              # ${extensionDirectory}/plugins/{session-mail,secrets,keepassxc}.
+              "L+ ${extensionDirectory}/plugins - - - - ${inputs.opencode-plugins.packages.${pkgs.stdenv.hostPlatform.system}.default}"
+            ]
+            ++ lib.optionals (builtins.elem config.networking.hostName ["house-desktop" "workhorse"]) [
+              "d ${config.homeDirectory}/.config/opencode/plugins 0700 - - -"
+              "L+ ${config.homeDirectory}/.config/opencode/plugins/keepassxc.ts - - - - ${projectPlugin}"
+            ];
 
           services = {
             # The server the OpenCode apps and terminals attach to, started with the session rather

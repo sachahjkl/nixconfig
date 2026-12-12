@@ -17,6 +17,8 @@ This folder records the intent of this configuration: the purpose, the design de
 
 ## Subtleties
 
+- **Project databases.** Share only ProjectSecrets between house-desktop, workhorse and homelab. Never add workhorse to the personal KeePassXC folder. Use a separate folder ID and keep versions under /data/Secrets on homelab. The desktop and workhorse can sync directly during a homelab outage. The project dialog uses the virtual desktop on workhorse. Keep the existing keyring and OpenBao plugin for shell commands.
+
 - **Desktop keyring.** Brave Origin depends on the existing GNOME Keyring profile key. Keep it as the sole Secret Service provider. Start KeePassXC in the tray for browser access. Closing the window hides it without changing its lock policy. The YubiKey SSH setup remains independent.
 
 - **Android pairing.** Both NixOS replicas contact the Pixel directly at its Tailscale address. Use the same folder ID on all three devices so the phone can sync with either replica when the other is offline.

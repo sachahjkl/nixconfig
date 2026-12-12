@@ -27,6 +27,8 @@
   };
 
   workhorse = {
+    tailnet = "100.70.122.107";
+    syncthingID = "XT652GA-ZEXUXLP-FKGIUZE-TTHOEVT-PFJZSJR-Y2O5K4C-FIZEKAK-WPFZZQU";
     ipv4 = "141.94.218.228";
     ipv6 = "2001:41d0:306:ae4::1";
   };

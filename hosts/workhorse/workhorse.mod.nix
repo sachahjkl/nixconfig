@@ -21,6 +21,7 @@ lib.systems.nixosSystem "workhorse" {
       self.diskoConfigurations.workhorse
       self.nixosModules.deployUser
       self.nixosModules.server
+      self.nixosModules.keepassSync
       self.nixosModules.containerHost
       self.nixosModules.nixCacheUploader
       self.nixosModules.modusCache
@@ -79,6 +80,7 @@ lib.systems.nixosSystem "workhorse" {
     fonts.enableDefaultPackages = true;
 
     systemd.services = {
+      opencode.environment.KEEPASSXC_DISPLAY = config.remoteDesktop.voxl.display;
       voxl-brave = {
         description = "Brave on the voxl desktop, for the agents";
         wantedBy = ["multi-user.target"];
