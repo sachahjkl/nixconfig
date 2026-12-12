@@ -17,6 +17,8 @@ This folder records the intent of this configuration: the purpose, the design de
 
 ## Subtleties
 
+- **Android pairing.** Both NixOS replicas contact the Pixel directly at its Tailscale address. Use the same folder ID on all three devices so the phone can sync with either replica when the other is offline.
+
 - **KeePassXC replicas.** The desktop and homelab share only a private folder of encrypted databases over Tailscale. Each keeps its own Syncthing identity in persistent local state. Keep the desktop copy under Documents so it survives a reboot without the server. Restic covers the server folder through its parent. Retain remote file versions as well: deletion propagates before the next backup. Syncthing cannot merge entries. Preserve conflict copies for KeePassXC to merge.
 - **Browser access.** Brave Origin needs its own native messaging directory. Link the KeePassXC package manifest there so updates keep the proxy path valid. Seed the browser setting only on first use. Pairing belongs to the user.
 

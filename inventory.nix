@@ -21,6 +21,11 @@
     syncthingID = "RX2VB4J-MYNDZJP-HSX7CTE-AIQW6PG-5QPGELK-BXF5ERK-XVYVWJD-CKZWAQJ";
   };
 
+  pixel-8 = {
+    tailnet = "100.89.201.104";
+    syncthingID = "3KU5AFU-57IOWMT-MQBDZIE-2HM6QFH-BMSBB2U-5ILT4OW-GRGW74E-PDR4JQG";
+  };
+
   workhorse = {
     ipv4 = "141.94.218.228";
     ipv6 = "2001:41d0:306:ae4::1";

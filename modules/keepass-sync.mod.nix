@@ -7,10 +7,7 @@ _: {
     inventory = import ../inventory.nix;
     host = config.networking.hostName;
     server = host == "homelab";
-    peer =
-      if server
-      then "house-desktop"
-      else "homelab";
+    peers = lib.remove host ["house-desktop" "homelab" "pixel-8"];
     address = name: "tcp://${inventory.${name}.tailnet}:22000";
     home = config.homeDirectory;
     state = "${home}/.local/state/syncthing";
@@ -48,14 +45,14 @@ _: {
             natEnabled = false;
             urAccepted = -1;
           };
-          devices.${peer} = {
+          devices = lib.genAttrs peers (peer: {
             id = inventory.${peer}.syncthingID;
             addresses = [(address peer)];
-          };
+          });
           folders.keepassxc = {
             path = folder;
             label = "KeePassXC";
-            devices = [peer];
+            devices = peers;
             versioning = lib.mkIf server {
               type = "simple";
               params.keep = "20";
