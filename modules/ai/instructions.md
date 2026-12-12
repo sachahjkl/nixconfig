@@ -182,8 +182,8 @@ Each project follows <https://srcmd.org>. Read that page before the first work o
 - Use `opencode-go/deepseek-v4.1-flash` for builds. This model costs less than the default model.
 - Also use `opencode-go/deepseek-v4.1-flash` in a subagent for mechanical chores that need little judgement: move or rename files, update links and paths, split a list into files, apply a rename across a project, fill a template. Give it exact instructions, then review its result.
 - Use `claude-agent/fable` (Fable 5.2) sparingly for planning in a subagent.
-- Use `claude-agent/opus` for planning in a subagent when the task requires the strongest model.
-- Use `claude-agent/opus` for code generation and for the main work. This model is the default model.
+- Never use Opus for any task, including planning, code generation and subagents.
+- For the main work and code generation, use the session's selected non-Opus model.
 - Use the exact model IDs above. Do not use other versions of these models.
 
 ## Subagent Work
