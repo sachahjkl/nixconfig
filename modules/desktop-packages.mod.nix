@@ -8,6 +8,7 @@ _: {
     desktopEssentials = with pkgs; [
       baobab
       bitwarden-cli
+      (callPackage ../packages/bw-browse {})
       hunspell
       hunspellDicts.en-us
       hunspellDicts.fr-any

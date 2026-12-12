@@ -15,6 +15,7 @@ This folder records the intent of this configuration: the purpose, the design de
 ## Subtleties
 
 - **Bitwarden CLI on workstations.** The CLI works without a desktop window. Keep personal and work accounts in separate data directories. Browser automation uses its own site-specific secrets.
+  The user selects one login by ID in a terminal. Require the exact HTTPS origin on the item to prevent a work SSO password from reaching a relying site. Copy only the username and password. Repeat the import after a password change.
 
 - **tack, not flake.lock.** The inputs are tack pins in `.tack/`. Update them with `nix run .#update` or `tack update <pin>`. Do not rely on `flake.lock`.
 - **`path:` flake references.** Use `path:$PWD` with `--no-write-lock-file` during development. A `git+file` reference ignores untracked files, so a new module is invisible to the evaluation.
