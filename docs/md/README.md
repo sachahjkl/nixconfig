@@ -4,6 +4,9 @@ This folder records the intent of this configuration: the purpose, the design de
 
 ## Overview
 
+- When Classeur handles folders, it also owns FileManager1. A MIME association alone cannot route a
+  browser's request to select a download. Give the terminal an explicit local folder in Thunar.
+
 - `flake.nix` imports every `*.mod.nix` file in the repository as a flake-parts module. A plain NixOS module must be exported through `flake.nixosModules.<name>`.
 - `modules/` holds the reusable NixOS modules and the aggregate modules (`common`, `workstation`, `desktop`, `server`, ...).
 - `hosts/<host>/` holds the thin host entrypoints, their hardware modules and their disko configurations.

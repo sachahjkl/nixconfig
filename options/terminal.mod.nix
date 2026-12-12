@@ -7,7 +7,7 @@
         commandWithShell = "ardoise run --";
         desktop = "ardoise.desktop";
         emulatorName = "ardoise";
-        openDirCommand = "ardoise new --dir %f";
+        openDirCommand = "ardoise --working-directory %f";
         scratchpadClass = "ardoise";
         scratchpadClassFlag = "--class";
       };
