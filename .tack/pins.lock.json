@@ -42,9 +42,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/ardoise",
     "ref": "HEAD",
-    "rev": "7b4fcd513144f2eb6b14ae059bc41fdefc54ef30",
-    "narHash": "sha256-CEDGYdbO7NX0lnUwEkZjOIHB00ZgqGSivvFGNyHki/U=",
-    "lastModified": 1797084835,
+    "rev": "c5744d4f8d5bd83bc373d182795f8c6927cc2e32",
+    "narHash": "sha256-36HaVGeNBRmG1P5fM269tHAOfcU4j7dE2hKdeMKoQCI=",
+    "lastModified": 1797090531,
     "submodules": true
   },
   "bootvine": {
@@ -59,9 +59,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/classeur",
     "ref": "HEAD",
-    "rev": "4cfe216551f93c8cace4fd4e1e6a84927c1c2da2",
-    "narHash": "sha256-CzHPtCPo/iNG5L8f3WpNJMfMjGFs65HaDi/9WFOVQZc=",
-    "lastModified": 1797084642
+    "rev": "eab91f239e6f06c816d7ec6a7af1e14d311f4723",
+    "narHash": "sha256-lm2GXX5aYcRndV45njaJgk7jJFfVCre44Qe9ljxAwqs=",
+    "lastModified": 1797089744
   },
   "cliche": {
     "type": "git",
