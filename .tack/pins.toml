@@ -232,6 +232,10 @@ url = "github:sachahjkl/ShojiWM/integration"
 [inputs.shojiwm.follows]
 nixpkgs = "nixpkgs"
 
+# Keep the fork's Nixpkgs so the package matches the Froment cache.
+[inputs.xwayland-satellite]
+url = "github:sachahjkl/xwayland-satellite/integration"
+
 [inputs.skills]
 url = "github:sachahjkl/skills"
 

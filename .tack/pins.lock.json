@@ -37,7 +37,8 @@
     "sops-nix": "github:Mic92/sops-nix",
     "tack": "github:manic-systems/tack",
     "vault-reader": "github:sachahjkl/vault.sacha.house",
-    "wrapper-modules": "github:BirdeeHub/nix-wrapper-modules"
+    "wrapper-modules": "github:BirdeeHub/nix-wrapper-modules",
+    "xwayland-satellite": "github:sachahjkl/xwayland-satellite/integration"
   },
   "ardoise": {
     "type": "git",
@@ -386,6 +387,15 @@
     "rev": "04fdf55b4aaadff729e506ad4ead2809afb6ab96",
     "narHash": "sha256-0prVQM1fEStnxrBCAERG3LbcqnL9bqAspq660bJvx48=",
     "lastModified": 1796728926,
+    "public": true
+  },
+  "xwayland-satellite": {
+    "type": "github",
+    "owner": "sachahjkl",
+    "repo": "xwayland-satellite",
+    "rev": "a7d0e480f9606353d8204d0c6594c28c4783808f",
+    "narHash": "sha256-j984l7CmZq62wPqb+mD5uq2NKYKu5BPI6quVQVSypjA=",
+    "lastModified": 1797161670,
     "public": true
   }
 }

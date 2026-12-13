@@ -1,5 +1,6 @@
 {
   self,
+  inputs,
   lib,
   ...
 }:
@@ -10,6 +11,8 @@ lib.systems.nixosSystem "house-desktop" {
     ...
   }: let
     browser = ".config/BraveSoftware/Brave-Origin";
+    satellite = inputs.xwayland-satellite.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    steamDensity = builtins.toJSON (lib.foldl' lib.max 1.0 (map (monitor: monitor.scale) config.display.monitors));
     manifest = "org.keepassxc.keepassxc_browser.json";
     setOption = option: "${pkgs.crudini}/bin/crudini --set %h/.config/keepassxc/keepassxc.ini ${option}";
     initialSettings = pkgs.writeText "keepassxc.ini" ''
@@ -88,9 +91,8 @@ lib.systems.nixosSystem "house-desktop" {
     users.users.${config.userName}.uid = 1000;
 
     gaming.steam.gamescopeSession.enable = true;
-    # XWayland reports the secondary display's 120 DPI. HDMI-A-1 uses 3840 / 2048.
     programs.steam.package = pkgs.steam.override {
-      extraEnv.STEAM_FORCE_DESKTOPUI_SCALING = "1.875";
+      extraEnv.STEAM_FORCE_DESKTOPUI_SCALING = steamDensity;
     };
     gaming.streaming.sunshine = {
       enable = true;
@@ -111,6 +113,10 @@ lib.systems.nixosSystem "house-desktop" {
       # its log-on screen.
       shojiwm-desktop = {
         enable = true;
+        environment = {
+          SHOJI_XWAYLAND_SATELLITE_PATH = lib.getExe satellite;
+          XWAYLAND_SATELLITE_CLIENT_SCALE = "steam:${steamDensity}";
+        };
         checkout = "${config.homeDirectory}/Projects/shojiwm-desktop";
       };
       shojiwm-desktop-greeter = {

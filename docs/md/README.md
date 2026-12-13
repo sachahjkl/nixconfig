@@ -5,8 +5,11 @@ This folder records the intent of this configuration: the purpose, the design de
 ## Overview
 
 - On house-desktop, Rex starts before the graphical session. Let the user service manager launch
-  files for local Fish shells without a display. Steam uses one scale across both XWayland outputs.
-  Match the primary 4K output without changing the DPI of other applications.
+  files for local Fish shells without a display.
+
+- Steam draws at the highest configured output density. Give the same density to Satellite for
+  the steam class. Wayland then scales that buffer for each output. Use ShojiWM's external
+  Satellite path to install the cached fork without rebuilding the compositor.
 
 - When Classeur handles folders, it also owns FileManager1. A MIME association alone cannot route a
   browser's request to select a download. Give the terminal an explicit local folder in Thunar.
