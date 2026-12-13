@@ -1,47 +1,10 @@
-_: let
-  runtime = ps: [ps.argon2-cffi ps.flask ps.waitress ps.webauthn];
-  viewer = pkgs: let
-    modules = pkgs.importNpmLock.buildNodeModules {
-      npmRoot = ./vault;
-      inherit (pkgs) nodejs;
-    };
-  in
-    pkgs.runCommand "vault-viewer" {nativeBuildInputs = [pkgs.esbuild];} ''
-      cp -r ${./vault} source
-      chmod u+w source
-      cd source
-      ln -s ${modules}/node_modules node_modules
-      mkdir "$out"
-      cp index.html style.css *.woff2 OFL.txt "$out/"
-      esbuild app.jsx reader.js --bundle --platform=browser --conditions=browser \
-        --jsx-factory=h --alias:crypto=./crypto.js --outdir="$out"
-    '';
-in {
-  perSystem = {pkgs, ...}: let
-    python = pkgs.python3.withPackages (ps: runtime ps ++ [ps.pykeepass]);
-  in {
-    checks.vault-reader =
-      pkgs.runCommand "vault-reader-test" {
-        nativeBuildInputs = [pkgs.nodejs python];
-        ASSETS = viewer pkgs;
-        FONTCONFIG_FILE = pkgs.makeFontsConf {fontDirectories = [pkgs.dejavu_fonts];};
-        PLAYWRIGHT = "${pkgs.playwright-driver}";
-        CHROMIUM = "${pkgs.chromium}/bin/chromium";
-      } ''
-        export HOME="$TMPDIR"
-        cd ${./vault}
-        python3 -B test_server.py
-        touch "$out"
-      '';
-  };
-
+{inputs, ...}: {
   flake.nixosModules.vaultReader = {
     config,
     pkgs,
     ...
   }: let
-    python = pkgs.python3.withPackages runtime;
-    server = "${python}/bin/python3 -IB ${./vault/server.py}";
+    server = pkgs.callPackage (inputs.vault-reader + "/package.nix") {};
     source = "/data/Secrets/KeePassXC/Sacha.kdbx";
     snapshot = "/run/vault-snapshot/current.kdbx";
     account = "vault-reader";
@@ -89,7 +52,7 @@ in {
           serviceConfig = {
             User = account;
             Group = account;
-            ExecStart = "${server} ${viewer pkgs}";
+            ExecStart = "${server}/bin/vault.sacha.house";
             Restart = "on-failure";
             UMask = "0077";
             PrivateTmp = true;

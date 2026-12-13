@@ -295,3 +295,7 @@ git-hooks = "git-hooks"
 [inputs.janestreet-agent-skills]
 url = "github:janestreet/agent_skills"
 type = "fetch"
+
+[inputs.vault-reader]
+url = "github:sachahjkl/vault.sacha.house"
+type = "fetch"

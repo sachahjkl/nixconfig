@@ -36,6 +36,7 @@
     "socle": "git+https://github.com/sachahjkl/socle?submodules=1",
     "sops-nix": "github:Mic92/sops-nix",
     "tack": "github:manic-systems/tack",
+    "vault-reader": "github:sachahjkl/vault.sacha.house",
     "wrapper-modules": "github:BirdeeHub/nix-wrapper-modules"
   },
   "ardoise": {
@@ -363,6 +364,19 @@
     "rev": "9402a3b42d9638ab71c08a074e4755730ecb7a61",
     "narHash": "sha256-dxoyn56hF0karF5GHImcaacMRMTEgOBUMczB423ih1U=",
     "lastModified": 1796864130,
+    "public": true
+  },
+  "vault-reader": {
+    "type": "github",
+    "owner": "sachahjkl",
+    "repo": "vault.sacha.house",
+    "rev": "d302921a705473aa7a9469f627f8716863681bf3",
+    "narHash": "sha256-7EOtF/nkBD1p9VJtGoJYAb3nO4G5zKzGexXqJmw4UKw=",
+    "lastModified": 1797150936,
+    "archive": {
+      "hash": "sha256-0H00aTk2nHM6+hVFDrQJOtWwd6I/KJd65uac1quPchQ=",
+      "outHash": "sha256-1pkJ2I62Dr3YaCAh1iD3e4YSl6VwZPhjPJ4cKcpCs2c="
+    },
     "public": true
   },
   "wrapper-modules": {
