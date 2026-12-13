@@ -59,9 +59,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/classeur",
     "ref": "HEAD",
-    "rev": "03bde78cd513b625ef6f64fb235753bda8834e38",
-    "narHash": "sha256-yeBlBZ5jRlyvNoVYbSPNFL8G/dCLe6YNvxR+dnIsT1w=",
-    "lastModified": 1797117330
+    "rev": "621bd995ae6e050d0bfa2287d7e4354278d85b04",
+    "narHash": "sha256-hrPMayVCRZrLUORFyyiEh/RbRCG1x7DhCjGvUy86eL0=",
+    "lastModified": 1797120545
   },
   "cliche": {
     "type": "git",
