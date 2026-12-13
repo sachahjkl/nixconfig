@@ -44,9 +44,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/ardoise",
     "ref": "HEAD",
-    "rev": "7d56e5fee68732a7cf5477214982e2b8f98da9b6",
-    "narHash": "sha256-xgCXRlAYvjxlbZDDtKokCg2NGT95tHBNjnbeGL4o2lM=",
-    "lastModified": 1797151216,
+    "rev": "dd461ba2c701c4d17892a29fb6f1b613d6fe9da6",
+    "narHash": "sha256-GwkF64zik3N8+RYoTmZPL/yulevgC+LuWo49HRr0+D8=",
+    "lastModified": 1797161867,
     "submodules": true
   },
   "bootvine": {
@@ -61,17 +61,17 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/classeur",
     "ref": "HEAD",
-    "rev": "3ca30a422d41a890ee755c0981837cce13c17f14",
-    "narHash": "sha256-2X4ZSzg1SgwWHuzDaamNbO06JU1zftXqGZzA2gYUQiM=",
-    "lastModified": 1797151314
+    "rev": "db1fdcfa93f36c6ecefd6448ee46c1d0489a9529",
+    "narHash": "sha256-NTxYV0+zdqM4b49/ZAA35JLzbKNfwtehhBgsZLvynck=",
+    "lastModified": 1797159276
   },
   "cliche": {
     "type": "git",
     "url": "https://github.com/sachahjkl/cliche",
     "ref": "HEAD",
-    "rev": "e1c2df930ff5a52fbd715f3ec0bc54308dcd0955",
-    "narHash": "sha256-Zj8M3Bvy0SEEERVpHl8DLdkz+i6Kl6QGR+NMxZnyrzw=",
-    "lastModified": 1797117230
+    "rev": "9cc9219786a5bbc8dddf657799b0830e33b434fd",
+    "narHash": "sha256-t3Q76TzdLBLFGThyVsxVF9i3djdCduLy5yuH25O4biU=",
+    "lastModified": 1797159138
   },
   "deploy-rs": {
     "type": "github",
@@ -118,9 +118,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/galerie",
     "ref": "HEAD",
-    "rev": "5540a95cb9b26d1dd05a3b48d0e434ea475ff477",
-    "narHash": "sha256-hgKg5cp6aGtdZWAMmqjRI/lXfnJsMDTCtjxWcpTfPEs=",
-    "lastModified": 1797117247,
+    "rev": "b9616c101ac29aaf08f02d80fb139a556c2eb30a",
+    "narHash": "sha256-iB46Q5sj9Dx94ikwuEHvQg0QfbTAAh+khpJWi8xNAH0=",
+    "lastModified": 1797161138,
     "submodules": true
   },
   "git-hooks": {
