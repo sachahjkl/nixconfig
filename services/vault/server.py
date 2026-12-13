@@ -7,10 +7,9 @@ import sys
 import threading
 import time
 from collections import deque
-from getpass import getpass
 from pathlib import Path
 
-from argon2 import PasswordHasher
+from argon2 import PasswordHasher, Type, extract_parameters
 from argon2.exceptions import VerificationError
 from flask import Flask, abort, request, send_from_directory
 from waitress import serve
@@ -46,21 +45,11 @@ def replace(path, text):
     temp.replace(path)
 
 
-def setup(state):
-    if not sys.stdin.isatty():
-        raise SystemExit("Use an interactive terminal.")
-    password = getpass("New site password (not your KeePass password): ")
-    if not 16 <= len(password) <= 1024 or password != getpass(
-        "Confirm site password: "
-    ):
-        raise SystemExit(
-            "Use at least 16 characters and enter the same password twice."
-        )
-    replace(state / "password", HASH.hash(password))
-    print("Site password saved. Open " + ORIGIN + " to enroll a passkey.")
-
-
 def create_app(state, snapshot, assets):
+    credential = Path(os.environ["CREDENTIALS_DIRECTORY"]) / "password-hash"
+    password_hash = credential.read_text().strip()
+    if extract_parameters(password_hash).type != Type.ID:
+        raise ValueError("The site password requires an Argon2id hash.")
     app = Flask(__name__, static_folder=None)
     app.config.update(MAX_CONTENT_LENGTH=65536, TRUSTED_HOSTS=[RP])
     lock = threading.Lock()
@@ -68,7 +57,6 @@ def create_app(state, snapshot, assets):
     attempts = deque()
     starts = deque()
     challenges = {}
-    password_file = state / "password"
     key_file = state / "keys.json"
 
     def keys():
@@ -91,7 +79,7 @@ def create_app(state, snapshot, assets):
         try:
             limit(attempts, 8)
             try:
-                HASH.verify(password_file.read_text(), candidate)
+                HASH.verify(password_hash, candidate)
             except VerificationError:
                 abort(403)
         finally:
@@ -148,8 +136,6 @@ def create_app(state, snapshot, assets):
     def access(action):
         if request.headers.get("Origin") != ORIGIN or not request.is_json:
             abort(403)
-        if not password_file.is_file():
-            abort(503)
         body = request.get_json()
         if not isinstance(body, dict):
             abort(400)
@@ -187,12 +173,7 @@ def create_app(state, snapshot, assets):
                         rp_id=RP, allow_credentials=descriptors, user_verification=UV
                     )
                 ticket = secrets.token_urlsafe(32)
-                challenges[ticket] = (
-                    now + 120,
-                    action,
-                    options.challenge,
-                    password_file.stat().st_ino,
-                )
+                challenges[ticket] = (now + 120, action, options.challenge)
                 return {
                     "ticket": ticket,
                     "options": json.loads(options_to_json(options)),
@@ -203,12 +184,7 @@ def create_app(state, snapshot, assets):
             ticket = body.get("ticket")
             item = challenges.pop(ticket, None) if isinstance(ticket, str) else None
             credential = body.get("credential")
-            if (
-                not item
-                or item[0] <= now
-                or item[3] != password_file.stat().st_ino
-                or not isinstance(credential, dict)
-            ):
+            if not item or item[0] <= now or not isinstance(credential, dict):
                 abort(403)
             args = {
                 "credential": credential,
@@ -250,14 +226,11 @@ def create_app(state, snapshot, assets):
 
 if __name__ == "__main__":
     os.umask(0o077)
-    if sys.argv[1:] == ["setup"]:
-        setup(STATE)
-    else:
-        serve(
-            create_app(STATE, SNAPSHOT, Path(sys.argv[1])),
-            host="127.0.0.1",
-            port=18764,
-            max_request_body_size=65536,
-            channel_timeout=30,
-            expose_tracebacks=False,
-        )
+    serve(
+        create_app(STATE, SNAPSHOT, Path(sys.argv[1])),
+        host="127.0.0.1",
+        port=18764,
+        max_request_body_size=65536,
+        channel_timeout=30,
+        expose_tracebacks=False,
+    )

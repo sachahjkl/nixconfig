@@ -1,7 +1,10 @@
 # Emergency vault access
 
 The public hostname must work without the tailnet. Authenticate one owner with a dedicated password or a user-verified passkey.
-Only the local administrator can initialize the password. There is no public signup or password reset.
+SOPS owns the Argon2id site password hash in `secrets/homelab.yaml` under `vault-reader/password-hash`.
+systemd supplies a read-only credential. A rotation restarts the reader and discards pending challenges.
+The reader only writes passkey records to `/data/VaultAuth`. Password rotation does not revoke passkeys.
+There is no public signup or password reset.
 Enrollment requires a fresh password check. Bind WebAuthn to the exact vault origin, separate from the main site.
 Return the encrypted snapshot in the successful login response. Do not issue a reusable cookie or download link.
 Keep one-use challenges in memory for two minutes and limit password verification work.

@@ -42,6 +42,13 @@
       };
 
       sops.secrets = {
+        "vault-reader/password-hash" = {
+          owner = "root";
+          group = "root";
+          mode = "0400";
+          restartUnits = ["vault-reader.service"];
+        };
+
         "restic/environment" = {
           owner = "root";
           group = "root";
@@ -96,6 +103,10 @@
           restartUnits = ["opencode-telegram-bot.service"];
         };
       };
+
+      systemd.services.vault-reader.serviceConfig.LoadCredential = [
+        "password-hash:${config.sops.secrets."vault-reader/password-hash".path}"
+      ];
 
       services.resticBackup = {
         environmentFile = mkDefault config.sops.secrets."restic/environment".path;

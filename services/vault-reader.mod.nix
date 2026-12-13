@@ -45,17 +45,12 @@ in {
     source = "/data/Secrets/KeePassXC/Sacha.kdbx";
     snapshot = "/run/vault-snapshot/current.kdbx";
     account = "vault-reader";
-    setup = pkgs.runCommand "vault-set-password" {nativeBuildInputs = [pkgs.makeWrapper];} ''
-      makeWrapper ${python}/bin/python3 "$out/bin/vault-set-password" \
-        --add-flags "-IB ${./vault/server.py} setup"
-    '';
   in {
     users.groups.${account} = {};
     users.users.${account} = {
       isSystemUser = true;
       group = account;
     };
-    environment.systemPackages = [setup];
     systemd = {
       tmpfiles.rules = [
         "d /data/VaultAuth 0700 ${account} ${account} -"

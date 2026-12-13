@@ -24,6 +24,18 @@ with tempfile.TemporaryDirectory() as work:
     entry.add_attachment(db.add_binary(b"example"), "receipt.txt")
     db.save()
     original = snapshot.read_bytes()
+    credentials = state / "credentials"
+    credentials.mkdir()
+    os.environ["CREDENTIALS_DIRECTORY"] = str(credentials)
+    (state / "password").write_text(server.HASH.hash("ignored-local-password"))
+    try:
+        server.create_app(state, snapshot, Path(os.environ["ASSETS"]))
+    except FileNotFoundError:
+        pass
+    else:
+        raise AssertionError("The reader started without its systemd credential")
+    password_hash = credentials / "password-hash"
+    password_hash.write_text(server.HASH.hash("fixture-site-password") + "\n")
     app = server.create_app(state, snapshot, Path(os.environ["ASSETS"]))
     client = app.test_client()
     origin = server.ORIGIN
@@ -35,8 +47,7 @@ with tempfile.TemporaryDirectory() as work:
             json={"password": password},
         )
 
-    assert login("fixture-site-password").status_code == 503
-    (state / "password").write_text(server.HASH.hash("fixture-site-password"))
+    assert login("ignored-local-password").status_code == 403
     assert login("fixture-site-password", "https://example.net").status_code == 403
     assert login("wrong").status_code == 403
     assert client.get(origin + "/example.kdbx").status_code == 404
@@ -55,3 +66,13 @@ with tempfile.TemporaryDirectory() as work:
             http.shutdown()
             thread.join(5)
     assert original == snapshot.read_bytes()
+    password_hash.write_text(server.HASH.hash("rotated-site-password"))
+    origin = server.ORIGIN
+    client = server.create_app(
+        state, snapshot, Path(os.environ["ASSETS"])
+    ).test_client()
+    assert login("fixture-site-password", origin).status_code == 403
+    assert login("rotated-site-password", origin).data == original
+    options = client.post(origin + "/access/login", headers={"Origin": origin}, json={})
+    assert options.status_code == 200
+    assert options.get_json()["options"]["allowCredentials"]
