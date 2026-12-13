@@ -4,6 +4,10 @@ This folder records the intent of this configuration: the purpose, the design de
 
 ## Overview
 
+- On house-desktop, Rex starts before the graphical session. Let the user service manager launch
+  files for local Fish shells without a display. Steam uses one scale across both XWayland outputs.
+  Match the primary 4K output without changing the DPI of other applications.
+
 - When Classeur handles folders, it also owns FileManager1. A MIME association alone cannot route a
   browser's request to select a download. Give the terminal an explicit local folder in Thunar.
 

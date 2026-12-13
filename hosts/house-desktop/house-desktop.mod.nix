@@ -60,7 +60,18 @@ lib.systems.nixosSystem "house-desktop" {
     systemd.tmpfiles.rules = [
       "C ${config.homeDirectory}/.config/keepassxc/keepassxc.ini 0600 ${config.userName} users - ${initialSettings}"
     ];
-    hjem.users.${config.userName}.files."${browser}/NativeMessagingHosts/${manifest}".source = "${pkgs.keepassxc}/etc/chromium/native-messaging-hosts/${manifest}";
+    hjem.users.${config.userName} = {
+      files."${browser}/NativeMessagingHosts/${manifest}".source = "${pkgs.keepassxc}/etc/chromium/native-messaging-hosts/${manifest}";
+
+      # Fish's open calls xdg-open. Rex outlives the display it needs.
+      rum.programs.fish.functions.xdg-open = ''
+        if test -z "$DISPLAY$WAYLAND_DISPLAY$SSH_CONNECTION$SSH_TTY"; and systemctl --user is-active --quiet graphical-session.target
+          systemd-run --user --quiet --collect --working-directory="$PWD" -- ${pkgs.xdg-utils}/bin/xdg-open $argv
+        else
+          command xdg-open $argv
+        end
+      '';
+    };
 
     # This session over VNC, and an XFCE desktop of its own in a browser:
     # from the local network and Tailscale only.
@@ -77,6 +88,10 @@ lib.systems.nixosSystem "house-desktop" {
     users.users.${config.userName}.uid = 1000;
 
     gaming.steam.gamescopeSession.enable = true;
+    # XWayland reports the secondary display's 120 DPI. HDMI-A-1 uses 3840 / 2048.
+    programs.steam.package = pkgs.steam.override {
+      extraEnv.STEAM_FORCE_DESKTOPUI_SCALING = "1.875";
+    };
     gaming.streaming.sunshine = {
       enable = true;
       autoStart = false;
