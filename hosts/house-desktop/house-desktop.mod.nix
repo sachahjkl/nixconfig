@@ -30,7 +30,10 @@ lib.systems.nixosSystem "house-desktop" {
     ];
 
     environment.systemPackages = [pkgs.stremio-linux-shell];
-    persist.user.directories = [".local/share/stremio"];
+    persist.user.directories = [
+      ".local/share/stremio"
+      ".var/app/org.vinegarhq.Sober"
+    ];
     systemd = {
       user.services.rex-display = {
         description = "Publish local display settings for Rex shells";

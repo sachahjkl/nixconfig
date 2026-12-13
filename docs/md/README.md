@@ -68,6 +68,10 @@ This folder records the intent of this configuration: the purpose, the design de
   under `.config/heroic`. The Windows apps module already preserves `Games`,
   which contains Heroic's default game library and Wine prefixes.
 
+- Preserve Sober's data under `.var/app/org.vinegarhq.Sober` only on house-desktop.
+  The user installs Sober with `flatpak --user`. The existing persistence for
+  `.local/share/flatpak` keeps the installation.
+
 - On house-desktop, Rex starts before the graphical session and its shells can outlive it.
   The graphical session gives local interactive Fish shells its display settings through a private runtime file.
 
