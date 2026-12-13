@@ -69,9 +69,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/cliche",
     "ref": "HEAD",
-    "rev": "3292beee3eff012b0e1717b5e0fbf00398ba5750",
-    "narHash": "sha256-czKGHmkCD0/jAxUGjFeXTzBkfGU2x577wU/CSq3NLJ4=",
-    "lastModified": 1797169974
+    "rev": "de5517243239d06e815736803d32569bb7a25412",
+    "narHash": "sha256-7EPIQBSx+k0KlA9+qfStnxu/IyjBVVbPlPYFsN4qUX8=",
+    "lastModified": 1797189725
   },
   "deploy-rs": {
     "type": "github",
@@ -101,9 +101,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/feuille",
     "ref": "HEAD",
-    "rev": "aa9f2f7094a2f6277ffa59bb06ef50e80950bf51",
-    "narHash": "sha256-igLxRf9/mtPgl4VhbKYEtC+rB4cPVxzPYq15/8ykXw0=",
-    "lastModified": 1797117215
+    "rev": "e2967d0d8de9ab5b68b5e3a4dbe0d059bb974f1b",
+    "narHash": "sha256-isut0ynBaBSr7ps6DdxC8+CGqbB209uxODq6eHU/uzM=",
+    "lastModified": 1797189739
   },
   "flake-parts": {
     "type": "github",
@@ -118,9 +118,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/galerie",
     "ref": "HEAD",
-    "rev": "b9616c101ac29aaf08f02d80fb139a556c2eb30a",
-    "narHash": "sha256-iB46Q5sj9Dx94ikwuEHvQg0QfbTAAh+khpJWi8xNAH0=",
-    "lastModified": 1797161138,
+    "rev": "67f767f9e000fcf6562118149f46348603003ae2",
+    "narHash": "sha256-3HHBa+9fjY+zZaSzTYabC6vINHZHRtfwiWDL1jxXcyU=",
+    "lastModified": 1797189755,
     "submodules": true
   },
   "git-hooks": {
