@@ -2,10 +2,12 @@ _: {
   flake.nixosModules.gaming = {
     config,
     lib,
+    options,
     pkgs,
     ...
   }: let
     cfg = config.gaming;
+    hasPersistDirs = lib.hasAttrByPath ["persist" "user" "directories"] options;
     boolDefault = default:
       lib.mkOption {
         type = lib.types.bool;
@@ -19,6 +21,8 @@ _: {
         remotePlay.openFirewall = boolDefault true;
         dedicatedServer.openFirewall = boolDefault true;
       };
+
+      heroic.enable = boolDefault false;
 
       vinegar.enable = boolDefault true;
 
@@ -45,6 +49,14 @@ _: {
           dedicatedServer.openFirewall = cfg.steam.dedicatedServer.openFirewall;
           gamescopeSession.enable = cfg.steam.gamescopeSession.enable;
         };
+      })
+
+      (lib.mkIf cfg.heroic.enable {
+        environment.systemPackages = [pkgs.heroic];
+      })
+
+      (lib.optionalAttrs hasPersistDirs {
+        persist.user.directories = lib.mkIf cfg.heroic.enable [".config/heroic"];
       })
 
       (lib.mkIf cfg.vinegar.enable {
