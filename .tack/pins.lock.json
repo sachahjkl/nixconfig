@@ -43,9 +43,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/ardoise",
     "ref": "HEAD",
-    "rev": "93fabc3d698899ef2e63f68b1391df5df3c45290",
-    "narHash": "sha256-zNu0keCm9CduBf160KAXTRHMc7HwxKs6dLyzmSvKgms=",
-    "lastModified": 1797117288,
+    "rev": "7d56e5fee68732a7cf5477214982e2b8f98da9b6",
+    "narHash": "sha256-xgCXRlAYvjxlbZDDtKokCg2NGT95tHBNjnbeGL4o2lM=",
+    "lastModified": 1797151216,
     "submodules": true
   },
   "bootvine": {
@@ -60,9 +60,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/classeur",
     "ref": "HEAD",
-    "rev": "0e05213104886a0dfba7e0c9731c224346dc0cf5",
-    "narHash": "sha256-6D4fmIFNq7DJClwHeDbZRFCJDy9djLefSpGJUNf+DCQ=",
-    "lastModified": 1797146952
+    "rev": "3ca30a422d41a890ee755c0981837cce13c17f14",
+    "narHash": "sha256-2X4ZSzg1SgwWHuzDaamNbO06JU1zftXqGZzA2gYUQiM=",
+    "lastModified": 1797151314
   },
   "cliche": {
     "type": "git",
@@ -293,9 +293,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/plume",
     "ref": "HEAD",
-    "rev": "1e53dcf09079ee4fb6f33ac949d1b4a2d2c38592",
-    "narHash": "sha256-8xeXOUjBTXy48Y5HjGQKYtB9YXd3oHnXSASUZ4FfzD0=",
-    "lastModified": 1797120599,
+    "rev": "11876975440d4803efed2ba2d1502593d80e8c6f",
+    "narHash": "sha256-+pLDHDWVpNMlz/ze+mQeeaOLmKsljLKKnJ/6n708iBk=",
+    "lastModified": 1797151245,
     "submodules": true
   },
   "preservation": {
