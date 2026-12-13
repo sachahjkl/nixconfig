@@ -62,6 +62,14 @@
         ];
       };
       hosts = {
+        "vault.sacha.house" = {
+          upstreamHost = "127.0.0.1";
+          upstreamPort = 18764;
+          maxRequestBodyBytes = 65536;
+          robotsNoIndex = true;
+          dns.enable = false;
+        };
+
         ${observability.grafanaDomain} = {
           dockerContainer = "grafana";
           dockerPort = 3000;

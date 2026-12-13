@@ -19,6 +19,7 @@ lib.systems.nixosSystem "homelab" {
       self.nixosModules.homelabShares
       self.nixosModules.resticBackup
       self.nixosModules.keepassSync
+      self.nixosModules.vaultReader
       self.nixosModules.sqliteSnapshots
       self.nixosModules.homelabSecrets
       self.nixosModules.reverseProxy
@@ -196,6 +197,7 @@ lib.systems.nixosSystem "homelab" {
         paths = [
           "/persist/var/lib/sops-nix"
           "/data/Secrets"
+          "/data/VaultAuth"
           "/data/Backups/niks3"
           "/data/Backups/openbao"
           "/data/Backups/sqlite"
