@@ -60,7 +60,7 @@ async function post(action, body, signal) {
   return response;
 }
 async function authenticate(action) {
-  if (busy() || stage() !== "login") return;
+  if (busy() || stage() !== (action === "enroll" ? "enroll" : "login")) return;
   const field = document.getElementById("site");
   if (action !== "login" && !field.reportValidity()) return;
   setBusy(true);
@@ -86,6 +86,7 @@ async function authenticate(action) {
         controller.signal,
       );
       if (action === "enroll") {
+        setStage("login");
         notify("Passkey added. Sign in with it now.");
         return;
       }
@@ -197,19 +198,54 @@ function inputKey(action) {
     if (e.key === "Enter" && !e.isComposing) action();
   };
 }
-function login() {
+function navigate(view) {
+  notify("");
+  setStage(view);
+}
+function navigation() {
+  const view = stage();
+  const link = (target, icon, label) => (
+    <button
+      class="nav-link"
+      aria-current={view === target ? "page" : null}
+      disabled={busy}
+      onClick={() => navigate(target)}
+    >
+      <span aria-hidden="true">{icon}</span> {label}
+    </button>
+  );
   return (
-    <section class="card">
-      <small>01 / SITE ACCESS</small>
-      <h1>Personal vault</h1>
-      <p>Sign in to get the encrypted database.</p>
-      <button
-        class="primary"
-        disabled={busy}
-        onClick={() => authenticate("login")}
-      >
-        Use a passkey
-      </button>
+    <header>
+      <fieldset>
+        <legend>vault.sacha.house</legend>
+        <nav aria-label="Vault">
+          {view === "browse" || view === "unlock" ? (
+            <button class="nav-link" onClick={lock}>
+              <span aria-hidden="true">🔒</span> Lock
+            </button>
+          ) : (
+            [
+              link("login", "🔑", "login"),
+              link("enroll", "🔐", "add a passkey"),
+              link("help", "📖", "help"),
+            ]
+          )}
+        </nav>
+      </fieldset>
+    </header>
+  );
+}
+function login(enroll) {
+  const submit = () => authenticate(enroll ? "enroll" : "password");
+  return (
+    <section class="narrow">
+      <h1>{enroll ? "add a passkey" : "vault login"}</h1>
+      {enroll ? (
+        <p>
+          Enter your site password, then follow the browser prompt. Only
+          register a passkey on a device you own.
+        </p>
+      ) : null}
       <label for="site">Site password</label>
       <input
         id="site"
@@ -217,31 +253,27 @@ function login() {
         autocomplete="current-password"
         required
         maxlength="1024"
-        onKeyDown={inputKey(() => authenticate("password"))}
+        onKeyDown={inputKey(submit)}
       />
-      <button disabled={busy} onClick={() => authenticate("password")}>
-        Sign in with password
+      <button class="primary" disabled={busy} onClick={submit}>
+        {enroll ? "Register passkey" : "Log in with password"}
       </button>
-      <button
-        class="plain"
-        disabled={busy}
-        onClick={() => authenticate("enroll")}
-      >
-        Add a passkey using the site password
-      </button>
+      {enroll
+        ? null
+        : [
+            <p class="or">or</p>,
+            <button disabled={busy} onClick={() => authenticate("login")}>
+              Log in with a passkey
+            </button>,
+          ]}
     </section>
   );
 }
 function master() {
   return (
-    <section class="card">
-      <small>02 / LOCAL UNLOCK</small>
-      <h1>Unlock KeePass</h1>
-      <p>
-        Your browser unlocks this copy locally. Switching tabs or two minutes of
-        inactivity locks it.
-      </p>
-      <label for="master">KeePass master password</label>
+    <section class="narrow">
+      <h1>KeePass</h1>
+      <label for="master">Master password</label>
       <input
         id="master"
         type="password"
@@ -253,51 +285,84 @@ function master() {
       <button class="primary" disabled={busy} onClick={unlock}>
         {() => (busy() ? "Unlocking…" : "Unlock database")}
       </button>
-      <button class="plain" onClick={lock}>
-        Cancel
-      </button>
+      <p class="note">Your browser unlocks the database locally.</p>
+    </section>
+  );
+}
+function help() {
+  return (
+    <section class="narrow">
+      <h1>vault help</h1>
+      <h2>Which password?</h2>
+      <p>
+        Use your site password or a passkey to download the encrypted database.
+        Then enter your KeePass master password to open it in this browser.
+      </p>
+      <h2>On a borrowed computer</h2>
+      <p>
+        Only unlock on a computer you trust. Locking does not remove downloaded
+        files or clear the clipboard.
+      </p>
+      <h2>When does it lock?</h2>
+      <p>
+        Switching tabs or leaving the vault idle for two minutes locks it. Use
+        Lock to close it immediately.
+      </p>
     </section>
   );
 }
 function list() {
   const page = results();
   if (!page) return null;
+  const paged = page.total > 50;
   return (
     <div>
       <div class="bar">
-        <small>{page.total} entries</small>
-        <button
-          disabled={page.offset === 0}
-          onClick={() => find(page.offset - 50)}
-        >
-          Previous
-        </button>
-        <button
-          disabled={page.offset + 50 >= page.total}
-          onClick={() => find(page.offset + 50)}
-        >
-          Next
-        </button>
+        <span>
+          {paged
+            ? `${page.offset + 1}–${page.offset + page.hits.length} of ${page.total}`
+            : `${page.total} ${page.total === 1 ? "entry" : "entries"}`}
+        </span>
+        {paged
+          ? [
+              <button
+                disabled={page.offset === 0}
+                onClick={() => find(page.offset - 50)}
+              >
+                Previous
+              </button>,
+              <button
+                disabled={page.offset + 50 >= page.total}
+                onClick={() => find(page.offset + 50)}
+              >
+                Next
+              </button>,
+            ]
+          : null}
       </div>
-      {page.hits.map((item) => (
-        <button
-          class="row"
-          onClick={() => worker.postMessage({ type: "select", id: item.id })}
-        >
-          <strong>{item.title}</strong>
-          <span>{item.username}</span>
-        </button>
-      ))}
+      <div class="rows">
+        {page.hits.map((item) => (
+          <button
+            class="row"
+            aria-current={() => (selected()?.id === item.id ? "true" : null)}
+            onClick={() => worker.postMessage({ type: "select", id: item.id })}
+          >
+            <strong>{item.title}</strong>
+            <span>{item.username}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
 function detail() {
   const item = selected();
-  if (!item) return null;
+  if (!item)
+    return <div class="empty">Select an entry to view its fields.</div>;
   return (
     <article>
       <button
-        class="plain"
+        class="back"
         onClick={() => {
           select(null);
           show(new Map());
@@ -305,43 +370,51 @@ function detail() {
       >
         ← All results
       </button>
-      <small>{item.groupName}</small>
       <h2>{item.title}</h2>
-      <p>{item.tags.join(" · ")}</p>
+      <p class="path">{item.groupName}</p>
+      {item.tags.length ? <p class="tags">{item.tags.join(" · ")}</p> : null}
       {item.fields.map((field) => {
         const value = () => field.value ?? shown().get(field.name);
         return (
           <section class="field">
-            <small>{field.otp ? "One-time code" : field.name}</small>
+            <strong>
+              {field.otp
+                ? "One-time code"
+                : field.name === "UserName"
+                  ? "Username"
+                  : field.name}
+            </strong>
             <div class="content">{() => value() ?? "••••••••"}</div>
-            {field.value == null ? (
+            <div class="actions">
+              {field.value == null ? (
+                <button
+                  onClick={() =>
+                    value() != null
+                      ? hide(field.name)
+                      : worker.postMessage({
+                          type: "reveal",
+                          id: item.id,
+                          name: field.name,
+                        })
+                  }
+                >
+                  {() => (value() != null ? "Hide" : "Show")}
+                </button>
+              ) : null}
               <button
-                onClick={() =>
-                  value() != null
-                    ? hide(field.name)
-                    : worker.postMessage({
-                        type: "reveal",
-                        id: item.id,
-                        name: field.name,
-                      })
-                }
+                disabled={() => value() == null}
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(value());
+                    notify("Copied. Locking does not clear the clipboard.");
+                  } catch {
+                    notify("Clipboard unavailable.");
+                  }
+                }}
               >
-                {() => (value() != null ? "Hide" : "Show")}
+                Copy
               </button>
-            ) : null}
-            <button
-              disabled={() => value() == null}
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(value());
-                  notify("Copied. Locking does not clear the clipboard.");
-                } catch {
-                  notify("Clipboard unavailable.");
-                }
-              }}
-            >
-              Copy
-            </button>
+            </div>
           </section>
         );
       })}
@@ -361,20 +434,16 @@ function detail() {
 function browse() {
   return (
     <section class="workspace">
-      <header>
-        <h1>Personal vault</h1>
-        <small>READ ONLY</small>
-        <button onClick={lock}>Lock</button>
-      </header>
       <div class="grid">
         <aside class={() => (selected() ? "collapsed" : "")}>
+          <h1>entries</h1>
           <input
             ref={(el) => {
               search = el;
             }}
             type="search"
             aria-label="Search"
-            placeholder="Search titles, accounts, tags…"
+            placeholder="Search entries…"
             autocomplete="off"
             onInput={() => find()}
           />
@@ -397,17 +466,38 @@ function browse() {
     </section>
   );
 }
+function screen() {
+  switch (stage()) {
+    case "login":
+      return login(false);
+    case "enroll":
+      return login(true);
+    case "help":
+      return help();
+    case "unlock":
+      return master();
+    case "browse":
+      return browse();
+  }
+}
 render(
   () => (
-    <div>
-      {() =>
-        stage() === "login"
-          ? login()
-          : stage() === "unlock"
-            ? master()
-            : browse()
-      }
-      <div role="status">{message}</div>
+    <div class="site">
+      {navigation}
+      <main>
+        {screen}
+        <div role="status">{message}</div>
+      </main>
+      <footer>
+        <strong>sacha.house (C) {new Date().getFullYear()}</strong>
+        <span>
+          {() =>
+            stage() === "browse" || stage() === "unlock"
+              ? "locks on tab switch or after 2 min idle"
+              : "read-only KeePass viewer"
+          }
+        </span>
+      </footer>
     </div>
   ),
   document.getElementById("vault"),

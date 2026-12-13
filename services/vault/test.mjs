@@ -33,18 +33,29 @@ try {
   page.on("request", (r) => requests.push([r.url(), r.postData()]));
   await page.goto(process.argv[2]);
   const button = (name) => page.getByRole("button", { name, exact: true });
+  await button("help").click();
+  await page.getByRole("heading", { name: "vault help" }).waitFor();
+  await button("login").click();
+  await button("add a passkey").click();
   await page.locator("#site").fill("fixture-site-password");
-  await button("Add a passkey using the site password").click();
+  await button("Register passkey").click();
   await page.getByText("Passkey added.", { exact: false }).waitFor();
-  await button("Use a passkey").click();
+  await button("Log in with a passkey").click();
   await page.locator("#master").fill("wrong");
   await button("Unlock database").click();
   await page.getByText("Cannot unlock.", { exact: false }).waitFor();
   await page.locator("#master").fill("fixture-master");
   await button("Unlock database").click();
   await page.getByText("City hotel").waitFor();
+  await page.getByText("City hotel").click();
+  await page.getByRole("heading", { name: "City hotel" }).waitFor();
+  assert.equal(await page.locator('.row[aria-current="true"]').count(), 1);
   await page.setViewportSize({ width: 390, height: 844 });
+  await button("← All results").click();
   await page.getByRole("searchbox").fill("weekend");
+  await page.getByText("City hotel").click();
+  await button("← All results").click();
+  assert.equal(await page.getByRole("searchbox").inputValue(), "weekend");
   await page.getByText("City hotel").click();
   await page
     .locator(".field")
@@ -68,7 +79,7 @@ try {
   await page.locator("#site").waitFor();
   assert.equal(await page.getByText("fixture-password").count(), 0);
   await page.locator("#site").fill("fixture-site-password");
-  await button("Sign in with password").click();
+  await button("Log in with password").click();
   await page.locator("#master").waitFor();
   assert.ok(
     requests.every(

@@ -12,7 +12,7 @@ _: let
       cd source
       ln -s ${modules}/node_modules node_modules
       mkdir "$out"
-      cp index.html style.css "$out/"
+      cp index.html style.css *.woff2 OFL.txt "$out/"
       esbuild app.jsx reader.js --bundle --platform=browser --conditions=browser \
         --jsx-factory=h --alias:crypto=./crypto.js --outdir="$out"
     '';

@@ -118,7 +118,7 @@ def create_app(state, snapshot, assets):
                 "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
                 "Content-Security-Policy": (
                     "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; "
-                    "worker-src 'self'; style-src 'self'; connect-src 'self'; "
+                    "worker-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; "
                     "frame-ancestors 'none'; form-action 'none'; base-uri 'none'"
                 ),
             }
@@ -132,7 +132,15 @@ def create_app(state, snapshot, assets):
     @app.get("/")
     @app.get("/<filename>")
     def page(filename="index.html"):
-        if filename not in {"index.html", "app.js", "reader.js", "style.css"}:
+        if filename not in {
+            "index.html",
+            "app.js",
+            "reader.js",
+            "style.css",
+            "fira-code-latin-wght-normal.woff2",
+            "fira-code-latin-ext-wght-normal.woff2",
+            "OFL.txt",
+        }:
             abort(404)
         return send_from_directory(assets, filename, conditional=False, etag=False)
 
