@@ -327,9 +327,9 @@
     "type": "github",
     "owner": "sachahjkl",
     "repo": "shojiwm-desktop",
-    "rev": "d88bb1c7ee659f48bdcb060fcf0ef2cca1f34288",
-    "narHash": "sha256-qCCfAb2Gc/FMkoAsZjcb9VJlC7Ee/3I8udPpMWJ4Q6U=",
-    "lastModified": 1797174185,
+    "rev": "c6d6f14f56f399017b49c5dc682e94df1da523c5",
+    "narHash": "sha256-TgVbO/pASF7TgZkOY4AyERoyt8gQNzPHOqEgbG8V03A=",
+    "lastModified": 1797181943,
     "public": true
   },
   "skills": {
