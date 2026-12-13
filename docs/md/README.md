@@ -4,6 +4,9 @@ This folder records the intent of this configuration: the purpose, the design de
 
 ## Overview
 
+- Keep Stremio on house-desktop rather than every workstation. Its Linux client
+  stores its data under the XDG data directory, outside the persistent home folders.
+
 - On house-desktop, Rex starts before the graphical session. Let the user service manager launch
   files for local Fish shells without a display.
 

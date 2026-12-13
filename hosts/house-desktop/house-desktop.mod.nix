@@ -40,7 +40,11 @@ lib.systems.nixosSystem "house-desktop" {
       self.nixosModules.house-desktop-hardware
     ];
 
-    persist.user.directories = [".config/keepassxc"];
+    environment.systemPackages = [pkgs.stremio-linux-shell];
+    persist.user.directories = [
+      ".config/keepassxc"
+      ".local/share/stremio"
+    ];
     systemd.user.services.keepassxc-tray = {
       description = "Keep KeePassXC available in the system tray";
       wantedBy = ["graphical-session.target"];
