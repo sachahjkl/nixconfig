@@ -370,12 +370,12 @@
     "type": "github",
     "owner": "sachahjkl",
     "repo": "vault.sacha.house",
-    "rev": "d302921a705473aa7a9469f627f8716863681bf3",
-    "narHash": "sha256-7EOtF/nkBD1p9VJtGoJYAb3nO4G5zKzGexXqJmw4UKw=",
-    "lastModified": 1797150936,
+    "rev": "37670f44162e436c650ec1a6ea43f39149a5dce5",
+    "narHash": "sha256-vWEm9UEiUXWk/3EOUnrwTnqGNzeW9v7d4pDC+66DeyA=",
+    "lastModified": 1797160629,
     "archive": {
-      "hash": "sha256-0H00aTk2nHM6+hVFDrQJOtWwd6I/KJd65uac1quPchQ=",
-      "outHash": "sha256-1pkJ2I62Dr3YaCAh1iD3e4YSl6VwZPhjPJ4cKcpCs2c="
+      "hash": "sha256-pp7ZYKFwskZWK/RcIoUGAw7TZqBE+Iz1pb/bbc/Q9ww=",
+      "outHash": "sha256-0W5eqX6SxT6EoPezgFaWCUAOWzQooqMSZ6rx9aLsI3E="
     },
     "public": true
   },
