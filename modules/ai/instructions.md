@@ -183,8 +183,11 @@ Each project follows <https://srcmd.org>. Read that page before the first work o
 - Also use `opencode-go/deepseek-v4.1-flash` in a subagent for mechanical chores that need little judgement: move or rename files, update links and paths, split a list into files, apply a rename across a project, fill a template. Give it exact instructions, then review its result.
 - Use `claude-agent/fable` (Fable 5.2) sparingly for planning in a subagent.
 - Never use Opus for any task, including planning, code generation and subagents.
-- For the main work and code generation, use the session's selected non-Opus model.
-- Use the exact model IDs above. Do not use other versions of these models.
+- Use the session's selected non-Opus model for coordination, design decisions and final review.
+- Delegate well-defined implementation tasks to the latest standard OpenAI Sol model to limit cost. Also use Sol when progress stalls.
+- Check the OpenAI model catalogue before delegation. Select the newest active Sol release, currently `openai/gpt-6.2-sol`.
+- Give each executor a clear scope, acceptance criteria and tests. Do not repeat its work while it runs.
+- Use the exact model IDs above for builds, mechanical chores and planning.
 
 ## Subagent Work
 
