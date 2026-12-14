@@ -62,6 +62,13 @@
         ];
       };
       hosts = {
+        "songbook.froment.software" = {
+          upstreamHost = "127.0.0.1";
+          upstreamPort = 8744;
+          maxRequestBodyBytes = 65536;
+          dns.enable = false;
+        };
+
         "vault.sacha.house" = {
           upstreamHost = "127.0.0.1";
           upstreamPort = 18764;

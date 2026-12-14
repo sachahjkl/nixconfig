@@ -4,6 +4,11 @@ This folder records the intent of this configuration: the purpose, the design de
 
 ## Overview
 
+- **Ivoire Songbook.** Traefik terminates HTTPS for the public catalogue. Only the local
+  proxy supplies client addresses to the Go service. Keep the executable and chart data
+  read-only. Only the account database needs a writable directory. Use a dedicated email
+  credential so the registry cannot change DNS or deploy other services.
+
 - Both personal computers use the same Froment applications with ShojiWM.
   The laptop uses the packaged desktop because it has no source checkout.
   Its built-in screen sets the login screen and desktop scale. The greeter

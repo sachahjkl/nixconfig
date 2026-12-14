@@ -33,6 +33,7 @@ lib.systems.nixosSystem "homelab" {
       self.nixosModules.openbaoPlatform
       self.nixosModules.homelab-hardware
       self.nixosModules.homelabRoutes
+      self.nixosModules.ivoireSongbook
       self.nixosModules.nixCache
       self.nixosModules.windowsVm
     ];
