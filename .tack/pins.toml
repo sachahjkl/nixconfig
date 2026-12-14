@@ -132,6 +132,7 @@ nixpkgs = "nixpkgs"
 # it keeps its own nixpkgs, as Hex does.
 [inputs.hokum]
 url = "github:anomalyco/hokum"
+patches = ["patches/hokum-history.patch"]
 
 [inputs.home-manager]
 url = "github:nix-community/home-manager/release-26.11"
