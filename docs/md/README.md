@@ -4,6 +4,10 @@ This folder records the intent of this configuration: the purpose, the design de
 
 ## Overview
 
+- ShojiWM's notification panel needs to activate an older item, even after its
+  banner expires. The Hokum patch keeps the action alive under the original
+  sender and call serial. Only the daemon can send the signal clients trust.
+
 - Keep Stremio on house-desktop rather than every workstation. Its Linux client
   stores its data under the XDG data directory, outside the persistent home folders.
 

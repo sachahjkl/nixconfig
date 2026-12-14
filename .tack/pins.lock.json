@@ -166,7 +166,20 @@
     "rev": "e2e31b146792da21b9c6c691703433a6d2d72bbe",
     "narHash": "sha256-sEyAtBmHE2OkkRP0qU/eg2QwTCiuyEWasGQQVP6Pn6A=",
     "lastModified": 1794283352,
-    "public": true
+    "public": true,
+    "patched": {
+      "path": "/nix/store/yggxvf6nkjacf6iv08m4ci4y3dpxz84m-source",
+      "narHash": "sha256-0NdhplL80zSpyse0lMQCH5GAsJU1jd0/Xx562muP4lA=",
+      "lastModified": 1794283352,
+      "patches": [
+        {
+          "source": "patches/hokum-history.patch",
+          "file": "patches/hokum-history.patch",
+          "sha256": "ed9548407cb8f9784607e865018a7560da86312e0862593069ada27bec9f6847"
+        }
+      ],
+      "diff": "43105de2f4a37ff2fa633fb35bd5b5d02fbb58a94a322ad9900a657deac09480"
+    }
   },
   "home-manager": {
     "type": "github",
