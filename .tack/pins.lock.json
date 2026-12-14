@@ -61,9 +61,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/classeur",
     "ref": "HEAD",
-    "rev": "dc574fab0a22b9fb13636eda396062038297c36f",
-    "narHash": "sha256-uO69bUMQSMweISju7kIGj9UdiUHGsgPksG46tJe8luQ=",
-    "lastModified": 1797190069
+    "rev": "2d32edf2365223afd484a1d8e44f6a5599b77fac",
+    "narHash": "sha256-ZEqic9F+aMMgoLnzIH0k45ux00o9BhdHwvd2/JFXifQ=",
+    "lastModified": 1797212915
   },
   "cliche": {
     "type": "git",
@@ -307,9 +307,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/plume",
     "ref": "HEAD",
-    "rev": "7e0224b528d8b133f08b7c202f716b3ebc760223",
-    "narHash": "sha256-UUFTRWALZox5PnK+uv44j9diz9ja9JEC02VcY5KXKic=",
-    "lastModified": 1797188649,
+    "rev": "24c908fe851e4e2a3a1e4870437af3ff04b849a4",
+    "narHash": "sha256-Fq0lbJvuM2MazFCDzkr29pqw4cqHA7vu6cHkeYts3D8=",
+    "lastModified": 1797212799,
     "submodules": true
   },
   "preservation": {
@@ -331,9 +331,9 @@
     "type": "github",
     "owner": "sachahjkl",
     "repo": "ShojiWM",
-    "rev": "0b94803bfbd14354db9ae5127c3b6f1244ad49f4",
-    "narHash": "sha256-Km6E/baC2gVZuezS/N9z5UGIYeN3skkoEvY0nh3IwSU=",
-    "lastModified": 1797208100,
+    "rev": "467d16e73ccd85287b1431dabab117f317098135",
+    "narHash": "sha256-nEEN6XDXQhYPAIuesE8jlrMeYNvAly+pFd861X/gMO4=",
+    "lastModified": 1797210267,
     "public": true
   },
   "shojiwm-desktop": {
