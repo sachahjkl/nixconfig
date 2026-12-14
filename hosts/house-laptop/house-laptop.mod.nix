@@ -20,6 +20,7 @@ lib.systems.nixosSystem "house-laptop" {
     services.shojiwm-desktop-greeter = {
       enable = true;
       mainScreen = "eDP-1";
+      keyboard.numLock = false;
     };
 
     display = {

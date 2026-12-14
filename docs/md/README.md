@@ -6,8 +6,9 @@ This folder records the intent of this configuration: the purpose, the design de
 
 - Both personal computers use the same Froment applications with ShojiWM.
   The laptop uses the packaged desktop because it has no source checkout.
-  Its built-in screen sets the login screen and desktop scale. Hyprland stays
-  available in the session menu. In Hyprland, route Print Screen to Cliché's
+  Its built-in screen sets the login screen and desktop scale. The greeter
+  starts with Num Lock off so the embedded keypad cannot change password input.
+  Hyprland stays available in the session menu. In Hyprland, route Print Screen to Cliché's
   registered shortcuts so that Satty cannot open a second capture.
 
 - ShojiWM's notification panel needs to activate an older item, even after its
