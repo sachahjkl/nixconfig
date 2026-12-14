@@ -4,10 +4,10 @@ This folder records the intent of this configuration: the purpose, the design de
 
 ## Overview
 
-- **Ivoire Songbook.** Traefik terminates HTTPS for the public catalogue. Only the local
-  proxy supplies client addresses to the Go service. Keep the executable and chart data
-  read-only. Only the account database needs a writable directory. Use a dedicated email
-  credential so the registry cannot change DNS or deploy other services.
+- **Ivoire Songbook.** The application repository owns the Nomad job, volume and
+  Traefik route. Allow its GitHub identity on `main` only for production. Other
+  repositories still use `master`. Keep the email token in SOPS and provision it
+  to the job's Nomad variable, outside the image and the host's runtime secrets.
 
 - The Classeur service can own open windows. Keep it running across system
   updates so that changing the executable does not close those windows.

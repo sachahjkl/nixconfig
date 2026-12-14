@@ -54,7 +54,9 @@
     });
     githubActionsSelector = let
       ownerClauses = map (owner: "value.repository_owner==${builtins.toJSON owner}") cfg.githubActions.owners;
-    in "(${lib.concatStringsSep " or " ownerClauses}) and value.ref==\"refs/heads/master\"";
+      master = "(${lib.concatStringsSep " or " ownerClauses}) and value.ref==\"refs/heads/master\"";
+      ivoire = ''value.repository=="sachahjkl/ivoire" and value.ref=="refs/heads/main" and value.environment=="production"'';
+    in "(${master}) or (${ivoire})";
   in {
     imports = [
       self.nixosModules.sops
