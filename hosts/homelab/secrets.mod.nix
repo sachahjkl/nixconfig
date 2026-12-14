@@ -42,6 +42,11 @@
       };
 
       sops.secrets = {
+        "ivoire-email-token" = {
+          owner = "ivoire-songbook";
+          mode = "0400";
+        };
+
         "vault-reader/password-hash" = {
           owner = "root";
           group = "root";
