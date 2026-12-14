@@ -331,18 +331,18 @@
     "type": "github",
     "owner": "sachahjkl",
     "repo": "ShojiWM",
-    "rev": "e0cddb79d101e6b7471d53b65b739cebf3677c8a",
-    "narHash": "sha256-x2fMbm+lA7atZEMNqubgcaZeUiNCKnWQnCIxN3uIaLg=",
-    "lastModified": 1796808232,
+    "rev": "0b94803bfbd14354db9ae5127c3b6f1244ad49f4",
+    "narHash": "sha256-Km6E/baC2gVZuezS/N9z5UGIYeN3skkoEvY0nh3IwSU=",
+    "lastModified": 1797208100,
     "public": true
   },
   "shojiwm-desktop": {
     "type": "github",
     "owner": "sachahjkl",
     "repo": "shojiwm-desktop",
-    "rev": "0b890cb8347d7aade1246a0fdfa02ed717a57ba6",
-    "narHash": "sha256-acB5HHePq96mmJKJKjii4oV9mPPtwdnBF9+FuumSxwM=",
-    "lastModified": 1797202670,
+    "rev": "803e29d90de4ffea44158a24020a5e5db1c12fba",
+    "narHash": "sha256-I8Ejk477JQMlcdprwm9kHYmhAsJkrBX2oFPMBUaVAJo=",
+    "lastModified": 1797209542,
     "public": true
   },
   "skills": {
