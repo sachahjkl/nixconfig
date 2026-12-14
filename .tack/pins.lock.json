@@ -44,9 +44,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/ardoise",
     "ref": "HEAD",
-    "rev": "45fbc69f5e3a7493b3cf7923ad3aa2a420086ce3",
-    "narHash": "sha256-r/oPX+d4e8mn7UK/Mc7EnZi0h9/ARD9PwuSpbHZeSL8=",
-    "lastModified": 1797177236,
+    "rev": "91c2fd558c618d443aef5486bff1df0e95fbfc62",
+    "narHash": "sha256-mZx7+P54aWHaR9bATPVbmUUa5VIn32ytUUbJ2/e+vW0=",
+    "lastModified": 1797252371,
     "submodules": true
   },
   "bootvine": {
@@ -331,9 +331,9 @@
     "type": "github",
     "owner": "sachahjkl",
     "repo": "ShojiWM",
-    "rev": "467d16e73ccd85287b1431dabab117f317098135",
-    "narHash": "sha256-nEEN6XDXQhYPAIuesE8jlrMeYNvAly+pFd861X/gMO4=",
-    "lastModified": 1797210267,
+    "rev": "109b4ebd3b610d03e087cff8b39185b4dd23cbac",
+    "narHash": "sha256-qWlTIDSz5UCYgulliW6QvlyWZc1S5V9WeaPNzWN/56Y=",
+    "lastModified": 1797252510,
     "public": true
   },
   "shojiwm-desktop": {
