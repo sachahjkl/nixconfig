@@ -2,15 +2,20 @@ _: {
   flake.nixosModules.keepassSync = {
     config,
     lib,
+    pkgs,
     ...
   }: let
     inventory = import ../inventory.nix;
     host = config.networking.hostName;
     server = host == "homelab";
-    personal = host != "workhorse";
-    personalPeers = lib.optionals personal (lib.remove host ["house-desktop" "homelab" "pixel-8"]);
+    workstationHosts = ["house-desktop" "house-laptop"];
+    personal = server || (builtins.elem host workstationHosts && lib.attrByPath ["services" "keepassSync" "enable"] false config);
+    personalPeers = lib.optionals personal (
+      lib.remove host (workstationHosts ++ ["homelab"] ++ lib.optional (host != "house-laptop") "pixel-8")
+    );
     projectHosts = ["house-desktop" "homelab" "workhorse"];
-    projectPeers = lib.remove host projectHosts;
+    project = builtins.elem host projectHosts;
+    projectPeers = lib.optionals project (lib.remove host projectHosts);
     peers = lib.unique (personalPeers ++ projectPeers);
     address = name: "tcp://${inventory.${name}.tailnet}:22000";
     home = config.homeDirectory;
@@ -19,18 +24,39 @@ _: {
       if server
       then "/data/Secrets"
       else "${home}/Documents";
-    folders = ["${root}/ProjectSecrets"] ++ lib.optional personal "${root}/KeePassXC";
+    folders = lib.optional project "${root}/ProjectSecrets" ++ lib.optional personal "${root}/KeePassXC";
     versioning = lib.mkIf server {
       type = "simple";
       params.keep = "20";
     };
   in {
-    config = lib.mkIf (builtins.elem host projectHosts) {
+    config = lib.mkIf (personal || project) {
       systemd.tmpfiles.rules = map (folder: "d ${folder} 0700 ${config.userName} users -") folders;
       systemd.services.syncthing = {
         after = ["tailscaled.service"];
         unitConfig.RequiresMountsFor = folders ++ [state];
         serviceConfig.UMask = "0077";
+        environment.STNODEFAULTFOLDER = lib.mkIf (!project) "yes";
+
+        # The desktop still serves ProjectSecrets. Remove only the personal share
+        # while Syncthing is stopped so it cannot sync before the change applies.
+        preStart = lib.mkIf (host == "house-desktop" && !personal) ''
+          config_file=${lib.escapeShellArg "${state}/config.xml"}
+          folder="/configuration/folder[@id='keepassxc']"
+          if [[ ! -e "$config_file" ]]; then
+            exit 0
+          fi
+
+          count="$(${pkgs.xmlstarlet}/bin/xmlstarlet sel --template --value-of "count($folder)" "$config_file")"
+          if [[ "$count" == 0 ]]; then
+            exit 0
+          fi
+
+          temporary_file="$(mktemp -- "$config_file.XXXXXX")"
+          trap 'rm -f -- "$temporary_file"' EXIT
+          ${pkgs.xmlstarlet}/bin/xmlstarlet ed -P -d "$folder" "$config_file" > "$temporary_file"
+          mv -T -- "$temporary_file" "$config_file"
+        '';
       };
       services.syncthing = {
         enable = true;
@@ -44,7 +70,7 @@ _: {
           else "127.0.0.1:8384";
         openDefaultPorts = false;
         overrideDevices = false;
-        overrideFolders = false;
+        overrideFolders = !project;
         settings = {
           options = {
             listenAddresses = [(address host)];
@@ -64,7 +90,7 @@ _: {
             devices = personalPeers;
             inherit versioning;
           };
-          folders.project-secrets = {
+          folders.project-secrets = lib.mkIf project {
             path = "${root}/ProjectSecrets";
             label = "Project secrets";
             devices = projectPeers;

@@ -10,25 +10,16 @@ lib.systems.nixosSystem "house-desktop" {
     pkgs,
     ...
   }: let
-    browser = ".config/BraveSoftware/Brave-Origin";
     satellite = inputs.xwayland-satellite.packages.${pkgs.stdenv.hostPlatform.system}.default;
     steamDensity = builtins.toJSON (lib.foldl' lib.max 1.0 (map (monitor: monitor.scale) config.display.monitors));
-    manifest = "org.keepassxc.keepassxc_browser.json";
     rexDisplayDirectory = "rex-display";
     displayVariables = ["DISPLAY" "WAYLAND_DISPLAY" "XAUTHORITY"];
     displayEnvironment = lib.concatMapStringsSep " " (name: "\"\${${name}-}\"") displayVariables;
     displayJson = lib.concatMapStringsSep ", " (name: ".${name} // \"\"") displayVariables;
-    setOption = option: "${pkgs.crudini}/bin/crudini --set %h/.config/keepassxc/keepassxc.ini ${option}";
-    initialSettings = pkgs.writeText "keepassxc.ini" ''
-      [Browser]
-      Enabled=true
-      UpdateBinaryPath=false
-    '';
   in {
     imports = [
       self.diskoConfigurations.house-desktop
       self.nixosModules.workstation
-      self.nixosModules.keepassSync
       self.nixosModules.hyprland
       self.nixosModules.remoteDesktop
       self.nixosModules.bootvine
@@ -39,30 +30,8 @@ lib.systems.nixosSystem "house-desktop" {
     ];
 
     environment.systemPackages = [pkgs.stremio-linux-shell];
-    persist.user.directories = [
-      ".config/keepassxc"
-      ".local/share/stremio"
-    ];
+    persist.user.directories = [".local/share/stremio"];
     systemd = {
-      user.services.keepassxc-tray = {
-        description = "Keep KeePassXC available in the system tray";
-        wantedBy = ["graphical-session.target"];
-        partOf = ["graphical-session.target"];
-        after = ["graphical-session.target"];
-        unitConfig.ConditionUser = config.userName;
-        serviceConfig = {
-          UMask = "0077";
-          ExecStartPre = map setOption [
-            "GUI ShowTrayIcon true"
-            "GUI MinimizeOnStartup true"
-            "GUI MinimizeToTray true"
-            "GUI MinimizeOnClose true"
-            "SSHAgent Enabled false"
-            "FdoSecrets Enabled false"
-          ];
-          ExecStart = "${pkgs.keepassxc}/bin/keepassxc --minimized";
-        };
-      };
       user.services.rex-display = {
         description = "Publish local display settings for Rex shells";
         wantedBy = ["graphical-session.target"];
@@ -101,13 +70,8 @@ lib.systems.nixosSystem "house-desktop" {
           fi
         '';
       };
-      tmpfiles.rules = [
-        "C ${config.homeDirectory}/.config/keepassxc/keepassxc.ini 0600 ${config.userName} users - ${initialSettings}"
-      ];
     };
     hjem.users.${config.userName} = {
-      files."${browser}/NativeMessagingHosts/${manifest}".source = "${pkgs.keepassxc}/etc/chromium/native-messaging-hosts/${manifest}";
-
       rum.programs.fish.earlyConfigFiles.rex-display = ''
         if not status is-interactive; or test "$TERM_PROGRAM" != rex; or test -z "$REX_BLOCK"; or test -z "$XDG_RUNTIME_DIR"
             return
@@ -196,6 +160,8 @@ lib.systems.nixosSystem "house-desktop" {
     programs.corectrl.enable = true;
 
     services = {
+      keepassSync.enable = true;
+
       # scx_lavd gives priority to latency-sensitive tasks, such as games,
       # the compositor, and audio, when background work loads the CPU.
       scx-loader = {

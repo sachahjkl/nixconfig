@@ -17,6 +17,8 @@
       self.nixosModules.foot
       self.nixosModules.ghostty
       self.nixosModules.home-manager
+      self.nixosModules.keepassSync
+      ./keepass-workstation.nix
       self.nixosModules.kernelHardening
       self.nixosModules.kitty
       self.nixosModules.meshcentral

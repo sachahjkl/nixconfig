@@ -16,11 +16,14 @@ lib.systems.nixosSystem "house-laptop" {
     terminal.default = "ardoise";
     terminal.ghostty.enable = true;
 
-    services.shojiwm-desktop.enable = true;
-    services.shojiwm-desktop-greeter = {
-      enable = true;
-      mainScreen = "eDP-1";
-      keyboard.numLock = false;
+    services = {
+      keepassSync.enable = true;
+      shojiwm-desktop.enable = true;
+      shojiwm-desktop-greeter = {
+        enable = true;
+        mainScreen = "eDP-1";
+        keyboard.numLock = false;
+      };
     };
 
     display = {
