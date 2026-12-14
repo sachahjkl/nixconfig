@@ -4,6 +4,12 @@ This folder records the intent of this configuration: the purpose, the design de
 
 ## Overview
 
+- Both personal computers use the same Froment applications with ShojiWM.
+  The laptop uses the packaged desktop because it has no source checkout.
+  Its built-in screen sets the login screen and desktop scale. Hyprland stays
+  available in the session menu. In Hyprland, route Print Screen to Cliché's
+  registered shortcuts so that Satty cannot open a second capture.
+
 - ShojiWM's notification panel needs to activate an older item, even after its
   banner expires. The Hokum patch keeps the action alive under the original
   sender and call serial. Only the daemon can send the signal clients trust.

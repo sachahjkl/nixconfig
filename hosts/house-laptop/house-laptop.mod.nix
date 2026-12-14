@@ -9,12 +9,18 @@ lib.systems.nixosSystem "house-laptop" {
       self.diskoConfigurations.house-laptop
       self.nixosModules.workstation
       self.nixosModules.hyprland
-      self.nixosModules.papier
-      self.nixosModules.classeur
+      self.nixosModules.shojiwm
       self.nixosModules.house-laptop-hardware
     ];
 
-    terminal.default = "ghostty";
+    terminal.default = "ardoise";
+    terminal.ghostty.enable = true;
+
+    services.shojiwm-desktop.enable = true;
+    services.shojiwm-desktop-greeter = {
+      enable = true;
+      mainScreen = "eDP-1";
+    };
 
     display = {
       monitors = [
@@ -23,9 +29,10 @@ lib.systems.nixosSystem "house-laptop" {
           scale = 1.25;
         }
       ];
-      defaultSession = "hyprland-uwsm";
+      defaultSession = "shojiwm-uwsm";
     };
     hyprland = {
+      cliche.enable = true;
       numLock.defaultState = false;
       laptopMode.enable = true;
     };

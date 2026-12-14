@@ -30,12 +30,6 @@ lib.systems.nixosSystem "house-desktop" {
       self.nixosModules.workstation
       self.nixosModules.keepassSync
       self.nixosModules.hyprland
-      self.nixosModules.papier
-      self.nixosModules.feuille
-      self.nixosModules.ardoise
-      self.nixosModules.galerie
-      self.nixosModules.plume
-      self.nixosModules.socle
       self.nixosModules.remoteDesktop
       self.nixosModules.bootvine
       self.nixosModules.shojiwm

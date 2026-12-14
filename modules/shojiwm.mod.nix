@@ -33,8 +33,14 @@
   in {
     imports = [
       inputs.shojiwm-desktop.nixosModules.default
+      self.nixosModules.ardoise
       self.nixosModules.classeur
       self.nixosModules.display
+      self.nixosModules.feuille
+      self.nixosModules.galerie
+      self.nixosModules.papier
+      self.nixosModules.plume
+      self.nixosModules.socle
     ];
 
     config = lib.mkIf config.services.shojiwm-desktop.enable {

@@ -40,6 +40,7 @@
     '';
   in {
     options.hyprland = {
+      cliche.enable = lib.mkEnableOption "Cliché for the Print Screen shortcuts";
       laptopMode = {
         enable = lib.mkEnableOption "laptop-specific Hyprland power behavior";
 
@@ -102,6 +103,7 @@
             ${monitorConfig}
 
             hl.on("hyprland.start", function()
+                ${lib.optionalString hyprCfg.cliche.enable ''hl.exec_cmd("uwsm app -- cliche")''}
                 hl.exec_cmd("uwsm app -- nm-applet")
                 hl.exec_cmd("uwsm app -- thunar --daemon")
                 hl.exec_cmd("uwsm app -- udiskie")
@@ -286,8 +288,17 @@
             hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.window.close())
             hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen())
             hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("pidof hyprlock || ${lib.getExe pkgs.hyprlock}"))
-            hl.bind("PRINT", hl.dsp.exec_cmd("${lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.screenshot}"))
-            hl.bind("CTRL + PRINT", hl.dsp.exec_cmd("grim -g \"$(slurp -d)\" - | satty -f - " .. satty_args))
+            ${
+              if hyprCfg.cliche.enable
+              then ''
+                hl.bind("PRINT", hl.dsp.global("cliche:screen"))
+                hl.bind("CTRL + PRINT", hl.dsp.global("cliche:region"))
+              ''
+              else ''
+                hl.bind("PRINT", hl.dsp.exec_cmd("${lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.screenshot}"))
+                hl.bind("CTRL + PRINT", hl.dsp.exec_cmd("grim -g \"$(slurp -d)\" - | satty -f - " .. satty_args))
+              ''
+            }
             hl.bind("CTRL + SHIFT + SPACE", hl.dsp.exec_cmd("hex dictation toggle"))
             hl.bind("SUPER + V", hl.dsp.exec_cmd("papier toggle"))
             hl.bind("SUPER + semicolon", hl.dsp.exec_cmd("uwsm app -- ${lib.getExe pkgs.smile}"))
