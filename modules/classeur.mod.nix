@@ -21,6 +21,7 @@
     # Browsers call ShowItems directly. Claim the name before Thunar starts.
     systemd.user.services.classeur-file-manager = {
       description = "Show files and folders in Classeur";
+      restartIfChanged = false;
       wantedBy = ["graphical-session.target"];
       partOf = ["graphical-session.target"];
       after = ["graphical-session-pre.target"];
