@@ -7,8 +7,8 @@ This folder records the intent of this configuration: the purpose, the design de
 - Keep Stremio on house-desktop rather than every workstation. Its Linux client
   stores its data under the XDG data directory, outside the persistent home folders.
 
-- On house-desktop, Rex starts before the graphical session. Let the user service manager launch
-  files for local Fish shells without a display.
+- On house-desktop, Rex starts before the graphical session and its shells can outlive it.
+  The graphical session gives local interactive Fish shells its display settings through a private runtime file.
 
 - Steam draws at the highest configured output density. Give the same density to Satellite for
   the steam class. Wayland then scales that buffer for each output. Use ShojiWM's external
@@ -46,6 +46,7 @@ This folder records the intent of this configuration: the purpose, the design de
 - **deploy-rs for the homelab.** `nix run .#deploy` pushes the homelab configuration over ssh as the `deploy` user, then activates it as root. The flake checks include the deploy-rs checks. A local `nixos-rebuild` on the homelab also works.
 - **`/var/lib/nixos` is mounted in the initrd.** Since NixOS 26.11 the activation runs in the initrd. It reads the uid and gid maps there; if they are absent, it gives new ids to the dynamic accounts and groups, and the files on disk keep the old ones. A `switch` then writes the new ids into the maps. To repair a host, install the fix with a boot activation and reboot, before any `switch`.
 - **The Rex server runs as the owner (`sacha`), not as the `rex` account.** The server runs each terminal as its own account. As the `rex` system account, a terminal has no home, no dotfiles and no sudo. As the owner, a terminal is the owner's shell. `REX_RUNTIME_DIR=/run/rex` makes this server the owner's personal server, so every rex command and every `ssh://` session reach it, and it survives logouts without linger. `/var/lib/rex` is preserved so sessions survive a reboot.
+- **Display settings for Rex on house-desktop.** A user service writes the display variables as data and systemd removes the file at logout. ShojiWM can publish Xwayland after Wayland, so the service checks for it briefly after writing the first snapshot. Fish reads the file at startup and before commands. It keeps explicit display settings and skips shells with SSH markers. An existing Rex shell refreshes the values it imported after each graphical logout or login.
 
 ## File Index
 
