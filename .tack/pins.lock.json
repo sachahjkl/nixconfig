@@ -307,9 +307,9 @@
     "type": "github",
     "owner": "sachahjkl",
     "repo": "paravent",
-    "rev": "77c9b574eb8460d34d1372e9aeeff2ce78d71885",
-    "narHash": "sha256-cUktFJJhncjirpmQvNkPGTMX/hcd9cYBvD4/fTi0URE=",
-    "lastModified": 1797332386,
+    "rev": "48ede196617b54cbdd4b2aad200317fe1df12fb9",
+    "narHash": "sha256-Nev439BZ5DOLYTgWgU7PcJTpWy4qKxjbHtqRl2PNa8g=",
+    "lastModified": 1797332517,
     "public": true
   },
   "plume": {
@@ -358,9 +358,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/socle",
     "ref": "HEAD",
-    "rev": "0fcd85c57ebab76cec2382dea8768e73e22da3ec",
-    "narHash": "sha256-HcqAQbzDzjaj9cB4EknbTh88NnUWuegY1BRUPbIf0j8=",
-    "lastModified": 1797117117
+    "rev": "9856795de1e3345b948c98ee5fa99c76204209a2",
+    "narHash": "sha256-OKL4WY04o4uRSOlwpZ2YNpLiqP9TrnuUo8DYU79d3qc=",
+    "lastModified": 1797331836
   },
   "sops-nix": {
     "type": "github",
