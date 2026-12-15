@@ -18,7 +18,7 @@
           };
 
           ly = {
-            # The ShojiWM log-on screen replaces it (services.shojiwm-desktop-greeter).
+            # The Paravent log-on screen replaces it (services.paravent-greeter).
             enable = lib.mkDefault true;
             settings = {
               session_log = null;

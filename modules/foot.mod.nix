@@ -36,7 +36,7 @@ _: {
           scrollback.lines = 10000;
           mouse.hide-when-typing = "yes";
           # A new terminal in the shell's folder. Under ShojiWM it opens as a
-          # tab of this window (shojiwm-desktop, TABBED_PROGRAMS).
+          # tab of this window (Paravent, TABBED_PROGRAMS).
           key-bindings.spawn-terminal = "Control+Shift+n Control+Shift+t";
           cursor = {
             style = "beam";

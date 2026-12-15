@@ -10,8 +10,8 @@ _: {
     inherit (config) userName;
     terminalTheme = lib.attrByPath ["ghostty" "theme"] config.theme.terminalPalette terminalPreferences;
     # Under ShojiWM the compositor draws Ghostty's frame and its tabs: each
-    # tab is a window of one group (shojiwm-desktop, src/groups.ts).
-    shojiwmTabs = lib.attrByPath ["services" "shojiwm-desktop" "enable"] false config;
+    # tab is a window of one group (Paravent, src/groups.ts).
+    paraventTabs = lib.attrByPath ["services" "paravent" "enable"] false config;
   in {
     config = lib.mkIf enabled {
       environment = {
@@ -77,17 +77,17 @@ _: {
               "split-inherit-working-directory" = true;
               "notify-on-command-finish" = "unfocused";
               "notify-on-command-finish-action" = "no-bell,notify";
-              "gtk-titlebar" = !shojiwmTabs;
+              "gtk-titlebar" = !paraventTabs;
               # "tabs" brings Ghostty's own bar back even without a title
               # bar (1.3.1): under ShojiWM, our frame and our tabs alone.
               "gtk-titlebar-style" =
-                if shojiwmTabs
+                if paraventTabs
                 then "native"
                 else "tabs";
               "gtk-tabs-location" = "top";
               "gtk-wide-tabs" = false;
               "window-show-tab-bar" =
-                if shojiwmTabs
+                if paraventTabs
                 then "never"
                 else "always";
               "gtk-single-instance" = true;
@@ -97,7 +97,7 @@ _: {
               "initial-window" = true;
               "quit-after-last-window-closed" = false;
             }
-            // lib.optionalAttrs shojiwmTabs {
+            // lib.optionalAttrs paraventTabs {
               # The compositor's frame, not Ghostty's title bar.
               "window-decoration" = "server";
               # A new tab is a new window: ShojiWM opens it as a tab of the

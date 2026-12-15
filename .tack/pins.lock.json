@@ -27,11 +27,11 @@
     "nixpkgs": "github:NixOS/nixpkgs/nixos-26.11",
     "opencode-plugins": "github:sachahjkl/opencode-plugins",
     "papier": "git+https://github.com/sachahjkl/papier?submodules=1",
+    "paravent": "github:sachahjkl/paravent",
     "plume": "git+https://github.com/sachahjkl/plume",
     "preservation": "github:nix-community/preservation",
     "rex": "https://pkgs.superlogical.com/rex/nix/preview.tar.gz",
     "shojiwm": "github:sachahjkl/ShojiWM/integration",
-    "shojiwm-desktop": "github:sachahjkl/shojiwm-desktop",
     "skills": "github:sachahjkl/skills",
     "socle": "git+https://github.com/sachahjkl/socle?submodules=1",
     "sops-nix": "github:Mic92/sops-nix",
@@ -303,6 +303,15 @@
     "narHash": "sha256-8cyY3JQoOTpIZqod/oxky+T8ISxpVRVossst3AZWOGg=",
     "lastModified": 1797241923
   },
+  "paravent": {
+    "type": "github",
+    "owner": "sachahjkl",
+    "repo": "paravent",
+    "rev": "61e826b2eb7954df3ce52ca3a2580462f527ed28",
+    "narHash": "sha256-RuCgfW9f1+F5J98FU02I/niRnLCXptVm38YEHbNBabo=",
+    "lastModified": 1797324153,
+    "public": true
+  },
   "plume": {
     "type": "git",
     "url": "https://github.com/sachahjkl/plume",
@@ -334,15 +343,6 @@
     "rev": "44751f152d54fb8dc2c45a26c11d50bd890c76c1",
     "narHash": "sha256-mdjqInW+8ev9tut+CURZVwQ5swDyAT+Cs0QkECch+Dg=",
     "lastModified": 1797268757,
-    "public": true
-  },
-  "shojiwm-desktop": {
-    "type": "github",
-    "owner": "sachahjkl",
-    "repo": "shojiwm-desktop",
-    "rev": "165a8286b969536f2c45a507b95381d9a0b10312",
-    "narHash": "sha256-3Fw4GMm6TThJwYLNHM2/Vcsr09+kjlDwPYuzj+anTPo=",
-    "lastModified": 1797267838,
     "public": true
   },
   "skills": {

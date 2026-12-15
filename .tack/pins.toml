@@ -63,7 +63,7 @@ url = "git+https://codeberg.org/wvhulle/bootvine"
 [inputs.bootvine.follows]
 nixpkgs = "nixpkgs"
 
-# Keep the trame apps on their pinned nixpkgs 26.05 so formula, trame-native, and
+# Keep the Trame apps on their own Nixpkgs pins so Formula, trame-native, and
 # the release packages substitute directly from https://cache.froment.software.
 [inputs.classeur]
 url = "git+https://github.com/sachahjkl/classeur?submodules=1"
@@ -212,21 +212,20 @@ url = "github:nix-community/preservation"
 # the same protocol as the configuration that runs. It brings ShojiWM (the
 # author's fork, its fixes waiting for review in FORK.md) and its NixOS module.
 # The follows share one build of each program with the rest of this system.
-[inputs.shojiwm-desktop]
-url = "github:sachahjkl/shojiwm-desktop"
+[inputs.paravent]
+url = "github:sachahjkl/paravent"
 
-[inputs.shojiwm-desktop.follows]
+[inputs.paravent.follows]
 shojiwm = "shojiwm"
 classeur = "classeur"
 cliche = "cliche"
 flake-parts = "flake-parts"
 git-hooks = "git-hooks"
 inspecteur = "inspecteur"
-nixpkgs = "nixpkgs"
 papier = "papier"
 
-# ShojiWM, the window manager that shojiwm-desktop builds. A top-level pin, so
-# that it can move ahead of the revision in the lock of shojiwm-desktop.
+# ShojiWM, the window manager that Paravent builds. A top-level pin, so
+# that it can move ahead of the revision in Paravent's lock.
 [inputs.shojiwm]
 url = "github:sachahjkl/ShojiWM/integration"
 

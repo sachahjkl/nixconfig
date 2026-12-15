@@ -12,14 +12,14 @@ This folder records the intent of this configuration: the purpose, the design de
 - The Classeur service can own open windows. Keep it running across system
   updates so that changing the executable does not close those windows.
 
-- Both personal computers use the same Froment applications with ShojiWM.
+- Both personal computers use Paravent with the same Froment applications.
   The laptop uses the packaged desktop because it has no source checkout.
   Its built-in screen sets the login screen and desktop scale. The greeter
   starts with Num Lock off so the embedded keypad cannot change password input.
   Hyprland stays available in the session menu. In Hyprland, route Print Screen to Cliché's
   registered shortcuts so that Satty cannot open a second capture.
 
-- ShojiWM's notification panel needs to activate an older item, even after its
+- Paravent's notification panel needs to activate an older item, even after its
   banner expires. The Hokum patch keeps the action alive under the original
   sender and call serial. Only the daemon can send the signal clients trust.
 

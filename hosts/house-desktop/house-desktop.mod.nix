@@ -23,7 +23,7 @@ lib.systems.nixosSystem "house-desktop" {
       self.nixosModules.hyprland
       self.nixosModules.remoteDesktop
       self.nixosModules.bootvine
-      self.nixosModules.shojiwm
+      self.nixosModules.paravent
       self.nixosModules.gaming
       self.nixosModules.mt7927
       self.nixosModules.house-desktop-hardware
@@ -169,18 +169,18 @@ lib.systems.nixosSystem "house-desktop" {
         config.default_sched = "scx_lavd";
       };
 
-      # The ShojiWM session (shojiwm-desktop's module), from the checkout, and
-      # its log-on screen.
-      shojiwm-desktop = {
+      # Use the Paravent checkout on this host.
+      paravent = {
         enable = true;
         environment = {
           SHOJI_XWAYLAND_SATELLITE_PATH = lib.getExe satellite;
           XWAYLAND_SATELLITE_CLIENT_SCALE = "steam:${steamDensity}";
         };
-        checkout = "${config.homeDirectory}/Projects/shojiwm-desktop";
+        checkout = "${config.homeDirectory}/Projects/paravent";
       };
-      shojiwm-desktop-greeter = {
+      paravent-greeter = {
         enable = true;
+        users = [config.userName];
         mainScreen = "HDMI-A-1";
         defaultSession = "shojiwm-uwsm";
       };
