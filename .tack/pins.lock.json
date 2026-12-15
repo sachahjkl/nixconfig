@@ -307,9 +307,9 @@
     "type": "github",
     "owner": "sachahjkl",
     "repo": "paravent",
-    "rev": "48ede196617b54cbdd4b2aad200317fe1df12fb9",
-    "narHash": "sha256-Nev439BZ5DOLYTgWgU7PcJTpWy4qKxjbHtqRl2PNa8g=",
-    "lastModified": 1797332517,
+    "rev": "bd8a05bd172f5df75cc7742465d7ba38571c175d",
+    "narHash": "sha256-VPgWY4axh4QI1R8U98ha42i0yJSIrt20INm+jv24Zww=",
+    "lastModified": 1797333432,
     "public": true
   },
   "plume": {
