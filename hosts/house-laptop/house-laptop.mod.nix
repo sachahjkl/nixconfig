@@ -14,7 +14,6 @@ lib.systems.nixosSystem "house-laptop" {
     ];
 
     terminal.default = "ardoise";
-    terminal.ghostty.enable = true;
 
     services = {
       keepassSync.enable = true;
