@@ -13,6 +13,8 @@ This folder records the intent of this configuration: the purpose, the design de
   updates so that changing the executable does not close those windows.
 
 - Both personal computers use Paravent with the same Froment applications.
+  The greeter runs outside the user session. Give it the same cursor package,
+  theme and logical size so the pointer stays consistent across login.
   The laptop uses the packaged desktop because it has no source checkout.
   Its built-in screen sets the login screen and desktop scale. The greeter
   starts with Num Lock off so the embedded keypad cannot change password input.

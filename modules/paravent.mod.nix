@@ -58,7 +58,14 @@
 
         # The log-on screen replaces ly, with the sessions' screens.
         displayManager.ly.enable = lib.mkIf greeter.enable false;
-        paravent-greeter.monitors = map (monitor: {inherit (monitor) output mode position scale;}) monitors;
+        paravent-greeter = {
+          monitors = map (monitor: {inherit (monitor) output mode position scale;}) monitors;
+          cursor = {
+            package = pkgs.posy-cursors;
+            theme = config.theme.cursor;
+            size = config.theme.cursorSize;
+          };
+        };
       };
 
       environment = {
