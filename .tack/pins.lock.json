@@ -45,9 +45,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/ardoise",
     "ref": "HEAD",
-    "rev": "fa98d3c3dfff0657a91688a79c391b916de9b67c",
-    "narHash": "sha256-WXhBbCNHBtnbWP3J1iUH4Cd3RUUq7l8sc10twJ3FnHM=",
-    "lastModified": 1797414114,
+    "rev": "272d18c8e12733b1b479fad537f749c0e9b4dd65",
+    "narHash": "sha256-F+M/XtNGttKDv4Mwbju176tkTBVQwORYx6RTRTiGle8=",
+    "lastModified": 1797463833,
     "submodules": true
   },
   "bootvine": {
@@ -62,17 +62,17 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/classeur",
     "ref": "HEAD",
-    "rev": "1a60174e97f4f2a0cb8988713f50f90d52438598",
-    "narHash": "sha256-Ah5NNlrrVKBRhPasc5CqbmbL0EaGg55RH+j2SF1C/IM=",
-    "lastModified": 1797450248
+    "rev": "67cd558950ac920caf8314817efc20fa619e5561",
+    "narHash": "sha256-Un2UsQrg5+5bB8qyuZKvFuFtZgwOZbeubVV/Eq0Z18g=",
+    "lastModified": 1797463365
   },
   "cliche": {
     "type": "git",
     "url": "https://github.com/sachahjkl/cliche",
     "ref": "HEAD",
-    "rev": "4cb9d49181f49fe26b8a0bf3cf4f3f7d1636f86c",
-    "narHash": "sha256-JczGHQj4AdbK6hsB1ujOeS4oO48gyYSNi4M4//+mgkA=",
-    "lastModified": 1797241926
+    "rev": "45f7411778fcb5b3c9e4c71b02ac2610410df92a",
+    "narHash": "sha256-ax47ANKKcGHOqdnkfCwtI+Ps4/YglxJT3tnG/EVr2mw=",
+    "lastModified": 1797462818
   },
   "deploy-rs": {
     "type": "github",
@@ -102,9 +102,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/feuille",
     "ref": "HEAD",
-    "rev": "e2967d0d8de9ab5b68b5e3a4dbe0d059bb974f1b",
-    "narHash": "sha256-isut0ynBaBSr7ps6DdxC8+CGqbB209uxODq6eHU/uzM=",
-    "lastModified": 1797189739
+    "rev": "38778b26260a7c82f62b0873b872cf5c21841e4e",
+    "narHash": "sha256-36yhnGO+uC/L436JlbWdhjZA3SJY2sp4TEcecQdCoDk=",
+    "lastModified": 1797462940
   },
   "flake-parts": {
     "type": "github",
@@ -119,9 +119,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/galerie",
     "ref": "HEAD",
-    "rev": "67f767f9e000fcf6562118149f46348603003ae2",
-    "narHash": "sha256-3HHBa+9fjY+zZaSzTYabC6vINHZHRtfwiWDL1jxXcyU=",
-    "lastModified": 1797189755,
+    "rev": "ccf0f5ba97c38ea0520df392825abb8d2afec2bd",
+    "narHash": "sha256-9yh1sQSQZObLwfUsHG8JkYc6+7VFUJxKFJtedtPAE2I=",
+    "lastModified": 1797462987,
     "submodules": true
   },
   "git-hooks": {
@@ -195,9 +195,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/inspecteur",
     "ref": "HEAD",
-    "rev": "8452bb247fa6d80eee3b00f99fac24190da0a206",
-    "narHash": "sha256-QWF4tPIqJvPWFuLlUHSvtiRJc1rJLyhjESa7aaDY6AI=",
-    "lastModified": 1797177236
+    "rev": "20ba54867fbebb397e9471b60459a64f754a5864",
+    "narHash": "sha256-osx1UYth2FEcH2rmUleqEmNKDbxcBy3BjlojqG/lRc0=",
+    "lastModified": 1797462908
   },
   "janestreet-agent-skills": {
     "type": "github",
@@ -300,26 +300,26 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/papier",
     "ref": "HEAD",
-    "rev": "db85bd9160bc97e78c20641d024b914bf07d47c3",
-    "narHash": "sha256-8cyY3JQoOTpIZqod/oxky+T8ISxpVRVossst3AZWOGg=",
-    "lastModified": 1797241923
+    "rev": "06e87ef1676e475cb805bd8ae8269116a3928d01",
+    "narHash": "sha256-AA+Z0kjVtXDbzLiZkeYDFlD3UlvZynJiYc/VwQJ+WWo=",
+    "lastModified": 1797463374
   },
   "paravent": {
     "type": "github",
     "owner": "sachahjkl",
     "repo": "paravent",
-    "rev": "98012cea26a17fa92ac75fdb3a6636d89b45f0c8",
-    "narHash": "sha256-Vrir2p0+hTaM/Q3DRb2oLjzeySRKm7TPLj+3LFxGexE=",
-    "lastModified": 1797455271,
+    "rev": "0f17f49fb896096f47fdd588dc5cf68333321ad0",
+    "narHash": "sha256-OG/klyzDmiEHw78UyWZm1xft5HjIxs1U+vCbzq4DWVc=",
+    "lastModified": 1797461498,
     "public": true
   },
   "plume": {
     "type": "git",
     "url": "https://github.com/sachahjkl/plume",
     "ref": "HEAD",
-    "rev": "938c7f01c2c6f0c086e198a5f0b54ca7c409329c",
-    "narHash": "sha256-jxay6w07WBgVJoZeqO8rEwRpwJSggQKtME3jpuVn+lc=",
-    "lastModified": 1797375936,
+    "rev": "28390fca93607d3beb320a47bdabaf3a96bd239a",
+    "narHash": "sha256-Ba4TrNSXYxISot9tSKcy0lnl1greUd11/VThV85lxmE=",
+    "lastModified": 1797463211,
     "submodules": true
   },
   "preservation": {
@@ -359,9 +359,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/socle",
     "ref": "HEAD",
-    "rev": "c8d097af74953160bf7b531d2a18e9e2f601f79c",
-    "narHash": "sha256-Y2kESOPQFrNvVH65oJRb2VjTWV0qsx4a7ksmmp7fWY8=",
-    "lastModified": 1797334632
+    "rev": "6e264e6d01ac331b6735fd080d35811a71caadde",
+    "narHash": "sha256-ZabIoaCW5fucAbxX6tGOoEbsN34d5aAsth5y1dtcvrM=",
+    "lastModified": 1797463078
   },
   "sops-nix": {
     "type": "github",
@@ -384,12 +384,12 @@
   "tower": {
     "type": "git",
     "url": "https://github.com/sachahjkl/tower",
-    "ref": "refs/tags/v0.112.1",
-    "rev": "9dd99eb6c58e7db0725ee0e5bd10666ee13a49c2",
-    "narHash": "sha256-KJpVWDCD5klGGLIKxpW+mKagUHmsqFKa6PkzcmzCsDY=",
-    "lastModified": 1797452947,
-    "tag": "v0.112.1",
-    "version": "0.112.1"
+    "ref": "refs/tags/v0.112.2",
+    "rev": "0d799e142f512e5cf09f15d7872de9e92241c0bf",
+    "narHash": "sha256-SBj1cA/zlJ6jV079IZ2rgc6N4NZYfDNzsiFLE2/NP+E=",
+    "lastModified": 1797462611,
+    "tag": "v0.112.2",
+    "version": "0.112.2"
   },
   "vault-reader": {
     "type": "github",
