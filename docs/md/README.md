@@ -13,6 +13,7 @@ This folder records the intent of this configuration: the purpose, the design de
   updates so that changing the executable does not close those windows.
 
 - Both personal computers use Paravent with the same Froment applications.
+  Install Tower with the system so both computers get the same release through tack.
   The greeter runs outside the user session. Give it the same cursor package,
   theme and logical size so the pointer stays consistent across login.
   The laptop uses the packaged desktop because it has no source checkout.

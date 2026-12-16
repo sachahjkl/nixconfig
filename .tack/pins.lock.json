@@ -36,6 +36,7 @@
     "socle": "git+https://github.com/sachahjkl/socle?submodules=1",
     "sops-nix": "github:Mic92/sops-nix",
     "tack": "github:manic-systems/tack",
+    "tower": "git+https://github.com/sachahjkl/tower?submodules=1",
     "vault-reader": "github:sachahjkl/vault.sacha.house",
     "wrapper-modules": "github:BirdeeHub/nix-wrapper-modules",
     "xwayland-satellite": "github:sachahjkl/xwayland-satellite/integration"
@@ -379,6 +380,16 @@
     "narHash": "sha256-dxoyn56hF0karF5GHImcaacMRMTEgOBUMczB423ih1U=",
     "lastModified": 1796864130,
     "public": true
+  },
+  "tower": {
+    "type": "git",
+    "url": "https://github.com/sachahjkl/tower",
+    "ref": "refs/tags/v0.112.1",
+    "rev": "9dd99eb6c58e7db0725ee0e5bd10666ee13a49c2",
+    "narHash": "sha256-KJpVWDCD5klGGLIKxpW+mKagUHmsqFKa6PkzcmzCsDY=",
+    "lastModified": 1797452947,
+    "tag": "v0.112.1",
+    "version": "0.112.1"
   },
   "vault-reader": {
     "type": "github",

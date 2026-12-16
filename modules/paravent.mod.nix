@@ -38,6 +38,7 @@
       self.nixosModules.papier
       self.nixosModules.plume
       self.nixosModules.socle
+      self.nixosModules.tower
     ];
 
     config = lib.mkIf config.services.paravent.enable {

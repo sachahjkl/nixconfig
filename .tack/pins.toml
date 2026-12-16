@@ -296,6 +296,13 @@ submodules = true
 [inputs.ardoise.follows]
 git-hooks = "git-hooks"
 
+[inputs.tower]
+url = "git+https://github.com/sachahjkl/tower?submodules=1"
+tag = "v{version}"
+
+[inputs.tower.follows]
+git-hooks = "git-hooks"
+
 [inputs.janestreet-agent-skills]
 url = "github:janestreet/agent_skills"
 type = "fetch"
