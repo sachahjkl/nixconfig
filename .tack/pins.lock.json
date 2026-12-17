@@ -384,12 +384,12 @@
   "tower": {
     "type": "git",
     "url": "https://github.com/sachahjkl/tower",
-    "ref": "refs/tags/v0.112.2",
-    "rev": "0d799e142f512e5cf09f15d7872de9e92241c0bf",
-    "narHash": "sha256-SBj1cA/zlJ6jV079IZ2rgc6N4NZYfDNzsiFLE2/NP+E=",
-    "lastModified": 1797462611,
-    "tag": "v0.112.2",
-    "version": "0.112.2"
+    "ref": "refs/tags/v0.113.0",
+    "rev": "99ba3e6721548ddb6815bcc3081245988ca63946",
+    "narHash": "sha256-T/g4POUrSpg5l9E1b/Qiet0Tb2zctoNNgFt50mUVqVM=",
+    "lastModified": 1797465248,
+    "tag": "v0.113.0",
+    "version": "0.113.0"
   },
   "vault-reader": {
     "type": "github",
