@@ -70,9 +70,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/cliche",
     "ref": "HEAD",
-    "rev": "2a5f4da598a8c38ee722571e6a4e916e633db496",
-    "narHash": "sha256-KUXMIWDYU465bPnMHQHPEpRJOXqz48/5n0ZoYOxaWbo=",
-    "lastModified": 1797604983
+    "rev": "e9ee9296db075544d81376c9a88dffd327400e8c",
+    "narHash": "sha256-4rm4BQ7fGUdAT2mCbywv6VUI4bZ7OPKkGIMolRE1lHc=",
+    "lastModified": 1797628599
   },
   "deploy-rs": {
     "type": "github",
@@ -359,9 +359,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/socle",
     "ref": "HEAD",
-    "rev": "9e8b08f6b1f3aa72acea54395e1561b7f2429dd0",
-    "narHash": "sha256-iXCXXybCy5MNom69JLVWFLHUON5YVykPj6CfmZ74e14=",
-    "lastModified": 1797604881
+    "rev": "247304db0dd3733936421bafbdab51c0eef6aff9",
+    "narHash": "sha256-JaMgyN+mzqTaK38WQ0oRpeYsj1nZHYbSZLUzm4TNiZs=",
+    "lastModified": 1797628589
   },
   "sops-nix": {
     "type": "github",
@@ -384,12 +384,12 @@
   "tower": {
     "type": "git",
     "url": "https://github.com/sachahjkl/tower",
-    "ref": "refs/tags/v0.114.2",
-    "rev": "c3b4823c3fa558666af11ec1dce26425898ed932",
-    "narHash": "sha256-fkZGQQ6aiS8ZvRhfsn+RGG0ofQ6jfWHoOCLuEl4XMvY=",
-    "lastModified": 1797623357,
-    "tag": "v0.114.2",
-    "version": "0.114.2"
+    "ref": "refs/tags/v0.114.3",
+    "rev": "8dec5848ea8e77878f0ec79b706e79b883d82112",
+    "narHash": "sha256-k3ei3fnq0uRuJ2JGTbPkTfKuI/PR6EdVOedRVAW/HUI=",
+    "lastModified": 1797627059,
+    "tag": "v0.114.3",
+    "version": "0.114.3"
   },
   "vault-reader": {
     "type": "github",
