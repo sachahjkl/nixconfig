@@ -191,6 +191,12 @@ Each project follows <https://srcmd.org>. Read that page before the first work o
 
 ## Subagent Work
 
+- Work normally when the approach is clear. When exploring several approaches can improve the solution, launch 5 to 20 `opencode-go/deepseek-v4.1-flash` subagents in parallel.
+  Start as soon as the problem benefits from a broad search. Do not wait until progress stalls.
+  Match the group size to the number of independent questions.
+- Give each researcher a distinct question or approach. Cover both working implementations and academic research.
+  Ask for primary sources, limits and a way to test each claim.
+- Continue independent work during the search. Compare the findings, resolve contradictions and test the most promising approaches against the project requirements.
 - A subagent that writes code compiles it and runs the fast tests of what it changed before it reports, until both pass. It does not run the long tests (a machine, a full check), commit, or merge.
 - The parent session is the coordinator. It reviews the code of each subagent, or sends the review to a new review subagent for a fresh context.
 - The coordinator runs the final build and tests, then commits and merges.
