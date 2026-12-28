@@ -117,10 +117,12 @@ For the training office, the site password is sufficient. For a live office, con
 Choose **Connect to OpenCode**. Enter `https://workhorse.panthera-python.ts.net:9443` and the OpenCode password.
 Allow local network access if the browser asks for it.
 
+The [source and CI builds](https://github.com/sachahjkl/superadmin) are public.
+Workhorse uploads Nix build outputs to the Froment cache. The hosted office still requires its own login.
 To update the game, run these commands from the Superadmin repository on workhorse:
 
 ```bash
-build=$(nix build --accept-flake-config --option post-build-hook '' --no-link --print-out-paths .#web)
+build=$(nix build --accept-flake-config --no-link --print-out-paths .#web)
 site=$(nix store make-content-addressed --json "$build" | jq -er --arg path "$build" '.rewrites[$path]')
 nix copy --to ssh-ng://deploy@homelab "$site"
 ssh deploy@homelab "sudo nix-env --profile /nix/var/nix/profiles/superadmin-web --set '$site' && sudo systemctl restart static-web-server.service"
@@ -133,13 +135,14 @@ Restart `static-web-server.service` after the rollback.
 
 ### Native updates
 
-On workhorse, `superadmin-publisher.timer` checks the private build workflow every five minutes.
+On workhorse, `superadmin-publisher.timer` checks the GitHub Actions workflow every five minutes.
+Only a successful push of the current `master` commit in `sachahjkl/superadmin` can supply signed updates.
 Install the publisher from the Superadmin repository. Keep the two signing keys in the state directory.
 Serve only its `www` subdirectory over Tailscale.
 
 ```bash
 state=$HOME/.local/state/superadmin-release
-nix build --accept-flake-config --option post-build-hook '' --out-link "$state/publisher" .#publisher
+nix build --accept-flake-config --out-link "$state/publisher" .#publisher
 systemctl --user start superadmin-publisher.service
 systemctl --user list-timers superadmin-publisher.timer
 ```

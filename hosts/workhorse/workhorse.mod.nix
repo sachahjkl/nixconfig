@@ -294,7 +294,7 @@ lib.systems.nixosSystem "workhorse" {
     systemd.user = {
       # The publisher needs the owner's GitHub login. Keep signing keys outside the served directory.
       services.superadmin-publisher = {
-        description = "Publish signed Superadmin builds from private CI";
+        description = "Sign and publish Superadmin updates from GitHub Actions";
         unitConfig = {
           ConditionUser = config.userName;
           ConditionFileIsExecutable = "${releaseDirectory}/publisher/bin/admintool";
