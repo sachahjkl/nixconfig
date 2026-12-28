@@ -82,6 +82,13 @@
           restartUnits = ["traefik.service"];
         };
 
+        "superadmin/htpasswd" = {
+          owner = "root";
+          group = "traefik";
+          mode = "0440";
+          restartUnits = ["traefik.service"];
+        };
+
         "filebrowser/admin-password" = {
           owner = "filebrowser";
           group = "filebrowser";

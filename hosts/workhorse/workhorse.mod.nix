@@ -15,6 +15,9 @@ lib.systems.nixosSystem "workhorse" {
       name = "shared-secrets.yaml";
     };
     inventory = import ../../inventory.nix;
+    serverOrigin = "https://workhorse.panthera-python.ts.net";
+    officeOrigin = "https://superadmin.sacha.house";
+    releaseDirectory = "${config.homeDirectory}/.local/state/superadmin-release";
   in {
     imports = [
       self.nixosModules.disko
@@ -115,6 +118,33 @@ lib.systems.nixosSystem "workhorse" {
           RestartSec = 2;
         };
       };
+
+      # Keep the existing HTTPS routes when adding the game's tailnet endpoint.
+      # A simple service does not block a switch while Tailscale is logged out.
+      workhorse-tailscale-serve = {
+        description = "Serve OpenCode and Superadmin over Tailscale HTTPS";
+        after = ["tailscaled.service" "opencode.service"];
+        wants = ["tailscaled.service"];
+        wantedBy = ["multi-user.target"];
+        path = [pkgs.tailscale];
+        serviceConfig = {
+          Type = "simple";
+          RemainAfterExit = true;
+          Restart = "on-failure";
+          RestartSec = 30;
+        };
+        script = ''
+          set -euo pipefail
+          until tailscale status --peers=false >/dev/null 2>&1; do
+            sleep 30
+          done
+          tailscale serve --bg --https=443 http://127.0.0.1:${toString config.opencode.server.port}
+          tailscale serve --bg --https=9443 http://127.0.0.1:18887
+          if test -d "${releaseDirectory}/www"; then
+            tailscale serve --bg --https=443 --set-path=/superadmin-updates/ "${releaseDirectory}/www"
+          fi
+        '';
+      };
     };
 
     # The user's OpenCode service: the terminal clients of workhorse attach to it. Tailnet clients reach it
@@ -126,7 +156,7 @@ lib.systems.nixosSystem "workhorse" {
       hostname = "0.0.0.0";
       port = 4096;
       passwordFile = config.sops.secrets."opencode/server-password".path;
-      cors = ["https://workhorse.panthera-python.ts.net"];
+      cors = [serverOrigin];
     };
 
     # User-level Tailscale auth gives workhorse the same tailnet ACLs as house-desktop.
@@ -185,6 +215,30 @@ lib.systems.nixosSystem "workhorse" {
 
       nixCacheUploader.enable = true;
 
+      # Keep the game's origin and API access separate from the general server on port 443.
+      caddy.virtualHosts."http://:18887" = {
+        listenAddresses = ["127.0.0.1"];
+        logFormat = null;
+        extraConfig = ''
+          @office {
+            header Origin ${officeOrigin}
+            path /api/event /api/project /api/session /api/session/* /api/permission/request /api/form /api/agent /api/model /api/debug/location /api/rpc/superadmin/rooms /api/experimental/session/* /api/experimental/blob/* /api/fs/read/*
+            method OPTIONS GET POST PATCH DELETE
+          }
+          handle @office {
+            reverse_proxy 127.0.0.1:${toString config.opencode.server.port} {
+              header_up Origin ${serverOrigin}
+              header_up -Cookie
+              header_down -Set-Cookie
+              header_down Access-Control-Allow-Origin ${officeOrigin}
+            }
+          }
+          handle {
+            respond 403
+          }
+        '';
+      };
+
       # The object cache of modus: QUIC and TCP on 5010 from anywhere, its page behind Caddy.
       modusCache = {
         enable = true;
@@ -237,28 +291,41 @@ lib.systems.nixosSystem "workhorse" {
       };
     };
 
-    # Publish opencode.server over Tailnet HTTPS (https://workhorse.panthera-python.ts.net).
-    # The serve rule lives in the tailscaled state: it waits for the node to log in, then
-    # sets the rule once. A simple service does not block a switch while Tailscale is logged out.
-    systemd.services.workhorse-tailscale-serve = {
-      description = "Expose OpenCode server over Tailscale Serve HTTPS";
-      after = ["tailscaled.service" "opencode.service"];
-      wants = ["tailscaled.service"];
-      wantedBy = ["multi-user.target"];
-      path = [pkgs.tailscale];
-      serviceConfig = {
-        Type = "simple";
-        RemainAfterExit = true;
-        Restart = "on-failure";
-        RestartSec = 30;
+    systemd.user = {
+      # The publisher needs the owner's GitHub login. Keep signing keys outside the served directory.
+      services.superadmin-publisher = {
+        description = "Publish signed Superadmin builds from private CI";
+        unitConfig = {
+          ConditionUser = config.userName;
+          ConditionFileIsExecutable = "${releaseDirectory}/publisher/bin/admintool";
+          ConditionPathIsDirectory = "${releaseDirectory}/www";
+        };
+        # The system gh wrapper supplies the owner's login to this user unit.
+        path = ["/run/current-system/sw"];
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${releaseDirectory}/publisher/bin/admintool collect ${releaseDirectory} ${releaseDirectory}/www";
+          WorkingDirectory = releaseDirectory;
+          TimeoutStartSec = "10min";
+          UMask = "0077";
+          NoNewPrivileges = true;
+          PrivateTmp = true;
+          PrivateDevices = true;
+          ProtectSystem = "strict";
+          ProtectHome = "read-only";
+          ReadWritePaths = ["${releaseDirectory}/www"];
+        };
       };
-      script = ''
-        set -euo pipefail
-        until tailscale status --peers=false >/dev/null 2>&1; do
-          sleep 30
-        done
-        tailscale serve --bg --https=443 http://127.0.0.1:${toString config.opencode.server.port}
-      '';
+      timers.superadmin-publisher = {
+        description = "Check for complete Superadmin releases";
+        wantedBy = ["timers.target"];
+        unitConfig.ConditionUser = config.userName;
+        timerConfig = {
+          OnBootSec = "2min";
+          OnUnitInactiveSec = "5min";
+          AccuracySec = "15s";
+        };
+      };
     };
 
     system.autoUpgrade = {

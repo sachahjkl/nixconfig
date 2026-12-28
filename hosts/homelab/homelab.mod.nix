@@ -26,6 +26,7 @@ lib.systems.nixosSystem "homelab" {
       self.nixosModules.ziplinePlatform
       self.nixosModules.filebrowser
       self.nixosModules.webTerminal
+      self.nixosModules.superadminSite
       self.nixosModules.githubRunner
       self.nixosModules.nomadPlatform
       self.nixosModules.k3sPlatform

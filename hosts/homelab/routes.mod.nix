@@ -138,6 +138,13 @@
           upstreamPort = 4096;
         };
 
+        "superadmin.sacha.house" = {
+          upstreamHost = "127.0.0.1";
+          upstreamPort = 18886;
+          basicAuthFile = config.sops.secrets."superadmin/htpasswd".path;
+          robotsNoIndex = true;
+        };
+
         "router.sacha.house" = {
           scheme = "https";
           upstreamHost = "192.168.50.1";
