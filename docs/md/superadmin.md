@@ -28,12 +28,16 @@ allowed origins of the general endpoint. Native clients still use the server dir
 
 ## Signed downloads
 
-Keep the native builds on workhorse. Publish the channel through Tailscale Serve on port 443.
-Only the publication directory belongs in the route. Keep the two signing keys above it, outside
-the Nix store. Keep the private publisher in a separate Nix profile, as for the web build.
+GitHub hosts the public source and CI artifacts. Workhorse sends Nix outputs to the public
+cache through its normal post-build hook. Neither service needs the signing keys or game logins.
+The public builds do not grant access to the hosted game or an OpenCode server.
+
+Publish signed downloads through Tailscale Serve on port 443. Only the publication directory
+belongs in the route. Keep the two signing keys above it, outside the Nix store.
+Install the publisher in a separate Nix profile, as for the web build.
 
 A user timer runs the publisher with the system GitHub CLI. The host supplies its credentials
-through `modules/gh.mod.nix`. The publisher can write only to the publication directory and
+through `modules/gh.mod.nix`. The publisher checks the repository ID, full name, current master
+commit and successful push workflow before signing. It can write only to the publication directory and
 private temporary storage. A failed or incomplete build leaves the previous channel available.
-Clients check the signed metadata before installing a newer build. The public Nix configuration
-contains neither the game nor the credentials to fetch it.
+Clients check the signed metadata before installing a newer build.

@@ -114,6 +114,6 @@ Each intent file gets one line here: a link and a short description.
 - [dns.md](dns.md): the Cloudflare zones of the house and the reconciler that follows the WAN address.
 - [nix-cache.md](nix-cache.md): the S3-backed `niks3` Nix binary cache on the homelab using MEGA S4.
 - [windows-vm.md](windows-vm.md): the Windows 11 VM on the homelab for Windows builds and tests over ssh.
-- [superadmin.md](superadmin.md): the private browser game on Homelab, access to OpenCode and signed downloads on workhorse.
+- [superadmin.md](superadmin.md): public builds, the password-protected game on Homelab, access to OpenCode and signed downloads on workhorse.
 - [workhorse.md](workhorse.md): the OVH RISE-2 remote development, OpenCode, and Nix build server.
 - [zipline.md](zipline.md): the Zipline v4 file host and ShareX upload target at `share.sacha.house`.
