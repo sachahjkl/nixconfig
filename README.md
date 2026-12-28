@@ -102,7 +102,50 @@ nix shell nixpkgs#sops -c sops decrypt secrets/homelab.yaml
 Current split:
 
 - `secrets/shared.yaml`: cross-host secrets (`shared.password-hash`, `tailscale.user-authkey`, `cloudflare.dns`, SSH/GitHub/npm/AI tokens).
-- `secrets/homelab.yaml`: homelab-only secrets (`tailscale.server-authkey`, `restic.*`, `github.actions-runner`, `observability.*`, `nix-cache.*`, `nomad.*`, `web-terminal.*`, `filebrowser.*`, `opencode.*`, `opencode-telegram.*`, `registry.*`).
+- `secrets/homelab.yaml`: homelab-only secrets (`tailscale.server-authkey`, `restic.*`, `github.actions-runner`, `observability.*`, `nix-cache.*`, `nomad.*`, `web-terminal.*`, `superadmin.*`, `filebrowser.*`, `opencode.*`, `opencode-telegram.*`, `registry.*`).
+
+## Superadmin
+
+Open [Superadmin](https://superadmin.sacha.house) with the user `superadmin`.
+Read the site password in a private terminal:
+
+```bash
+sops decrypt --extract '["superadmin"]["password"]' secrets/homelab.yaml
+```
+
+For the training office, the site password is sufficient. For a live office, connect to Tailscale.
+Choose **Connect to OpenCode**. Enter `https://workhorse.panthera-python.ts.net:9443` and the OpenCode password.
+Allow local network access if the browser asks for it.
+
+To update the game, run these commands from the Superadmin repository on workhorse:
+
+```bash
+build=$(nix build --accept-flake-config --option post-build-hook '' --no-link --print-out-paths .#web)
+site=$(nix store make-content-addressed --json "$build" | jq -er --arg path "$build" '.rewrites[$path]')
+nix copy --to ssh-ng://deploy@homelab "$site"
+ssh deploy@homelab "sudo nix-env --profile /nix/var/nix/profiles/superadmin-web --set '$site' && sudo systemctl restart static-web-server.service"
+```
+
+For the first deployment, install the profile before activating the Homelab configuration.
+Skip the service restart until the configuration is active.
+For a rollback, run `nix-env --profile /nix/var/nix/profiles/superadmin-web --rollback` as root on Homelab.
+Restart `static-web-server.service` after the rollback.
+
+### Native updates
+
+On workhorse, `superadmin-publisher.timer` checks the private build workflow every five minutes.
+Install the publisher from the Superadmin repository. Keep the two signing keys in the state directory.
+Serve only its `www` subdirectory over Tailscale.
+
+```bash
+state=$HOME/.local/state/superadmin-release
+nix build --accept-flake-config --option post-build-hook '' --out-link "$state/publisher" .#publisher
+systemctl --user start superadmin-publisher.service
+systemctl --user list-timers superadmin-publisher.timer
+```
+
+The signed channel is at `https://workhorse.panthera-python.ts.net/superadmin-updates/latest.json`.
+The timer never activates an operating system generation.
 
 ## GitHub Actions Runner
 
