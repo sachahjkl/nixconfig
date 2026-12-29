@@ -7,6 +7,7 @@
     modules = [
       inputs.determinate.darwinModules.default
       ./configuration.nix
+      self.darwinModules.fish
       self.darwinModules.tailscale
       self.darwinModules.ssh
       self.darwinModules.keepassSync
