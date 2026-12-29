@@ -14,7 +14,19 @@ diff --git a/flake.nix b/flake.nix
            };
  
            bluetooth = kernel.stdenv.mkDerivation {
-@@ -160,6 +166,12 @@
+@@ -150,6 +156,11 @@
+             buildPhase = ''
+               runHook preBuild
+               echo "obj-m += btusb.o btmtk.o" > Makefile
++              # Linux 7.4 builds the btusb module from a separate source file.
++              if [ -f btusb_main.c ]; then
++                echo "btusb-y := btusb_main.o" >> Makefile
++                echo 'btusb-$(CONFIG_BT_HCIBTUSB_QCOM) += btusb_qcom.o' >> Makefile
++              fi
+               make -C ${kernelBuild} M=$(pwd) ${makeFlags} modules
+               runHook postBuild
+             '';
+@@ -160,6 +171,12 @@
                install -m644 btusb.ko btmtk.ko "$modDir/"
                runHook postInstall
              '';

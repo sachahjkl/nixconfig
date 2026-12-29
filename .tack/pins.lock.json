@@ -238,17 +238,22 @@
     "narHash": "sha256-uOQ6+Xg7+SmSwK+Xt+4h+x7kLX7rFigH9rF2mBGOjww=",
     "lastModified": 1798360025,
     "patched": {
-      "path": "/nix/store/w18b27lka15xbk41siiyblnhqm1c9805-source",
-      "narHash": "sha256-F+NCg8i51M4HOaOjaFRIWQSTORmw4tsNubYxOagWD+E=",
+      "path": "/nix/store/kzixx9j595zmng56aqvbgfyj70plnv29-source",
+      "narHash": "sha256-YR2kX+1joq5/HvjO37i7t9NA5x56JBDNbaDytEJ4Xq0=",
       "lastModified": 1798360025,
       "patches": [
         {
           "source": "patches/mt7927-module-signatures.patch",
           "file": "patches/mt7927-module-signatures.patch",
           "sha256": "5790041786f90c94b5bf4c77beb3b5237723d4891d7c744611ccf153d05712ff"
+        },
+        {
+          "source": "patches/mt7927-btusb-split.patch",
+          "file": "patches/mt7927-btusb-split.patch",
+          "sha256": "fbdba85333fad5c93d47c6cc6c7a75923183e8ac2e7440681bc05476a7d3a847"
         }
       ],
-      "diff": "7388f21357a1634ee8cc27b5d2f465704af72b0dd39413f965260f91dfa8d768"
+      "diff": "40324746438725a886d489230d38347f0a2f032f1aa512a0448594d4c8533d37"
     }
   },
   "niks3": {

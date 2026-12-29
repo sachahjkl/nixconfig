@@ -1,0 +1,12 @@
+--- a/flake.nix
++++ b/flake.nix
+@@ -151,4 +151,9 @@
+             buildPhase = ''
+               runHook preBuild
+               echo "obj-m += btusb.o btmtk.o" > Makefile
++              # Linux 7.4 builds the btusb module from a separate source file.
++              if [ -f btusb_main.c ]; then
++                echo "btusb-y := btusb_main.o" >> Makefile
++                echo 'btusb-$(CONFIG_BT_HCIBTUSB_QCOM) += btusb_qcom.o' >> Makefile
++              fi
+               make -C ${kernelBuild} M=$(pwd) ${makeFlags} modules

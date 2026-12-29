@@ -165,7 +165,7 @@ git-hooks = "git-hooks"
 [inputs.mt7927]
 url = "github:cmspam/mt7927-nixos"
 # NixOS 26.11 needs a kmodigest certificate next to each external module.
-patches = ["patches/mt7927-module-signatures.patch"]
+patches = ["patches/mt7927-module-signatures.patch", "patches/mt7927-btusb-split.patch"]
 
 [inputs.mt7927.follows]
 nixpkgs = "nixpkgs"
