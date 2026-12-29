@@ -176,6 +176,12 @@ url = "github:Mic92/niks3"
 [inputs.niks3.follows]
 nixpkgs = "nixpkgs"
 
+[inputs.nix-darwin]
+url = "github:nix-darwin/nix-darwin/nix-darwin-26.11"
+
+[inputs.nix-darwin.follows]
+nixpkgs = "nixpkgs"
+
 [inputs.nix-index-database]
 url = "github:Mic92/nix-index-database"
 

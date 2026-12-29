@@ -22,6 +22,7 @@
     "modus": "github:sachahjkl/modus",
     "mt7927": "github:cmspam/mt7927-nixos",
     "niks3": "github:Mic92/niks3",
+    "nix-darwin": "github:nix-darwin/nix-darwin/nix-darwin-26.11",
     "nix-index-database": "github:Mic92/nix-index-database",
     "nixos-wsl": "github:nix-community/NixOS-WSL/main",
     "nixpkgs": "github:NixOS/nixpkgs/nixos-26.11",
@@ -258,6 +259,15 @@
     "rev": "51e30e3dfbd46b0954a885267737a8b1fe30cb6e",
     "narHash": "sha256-3y9gxZd/D8Pb63U/lonJGWemw9s+Df7cM/Lv8eKbajw=",
     "lastModified": 1797585618,
+    "public": true
+  },
+  "nix-darwin": {
+    "type": "github",
+    "owner": "nix-darwin",
+    "repo": "nix-darwin",
+    "rev": "3b80bdb26e9ddd3fdf7490a9f5c6df329ab326b0",
+    "narHash": "sha256-xLYTpGx/iC9bLz49FZn+mcreiFevgASLvqthXMpLkuE=",
+    "lastModified": 1797825989,
     "public": true
   },
   "nix-index-database": {

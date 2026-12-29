@@ -1,4 +1,8 @@
-_: {
+_: let
+  common = {services.tailscale.enable = true;};
+in {
+  flake.darwinModules.tailscale.imports = [common ./darwin.nix];
+
   flake.nixosModules.tailscale = {
     config,
     lib,
@@ -12,6 +16,8 @@ _: {
     hasDesktop = lib.hasAttrByPath ["terminal"] options;
     hasPreservationDirs = lib.hasAttrByPath ["persist" "system" "directories"] options;
   in {
+    imports = [common];
+
     options.network.tailscale = {
       authKeyFile = lib.mkOption {
         type = lib.types.nullOr lib.types.path;
@@ -38,7 +44,6 @@ _: {
 
       {
         services.tailscale = {
-          enable = true;
           interfaceName = "ts0";
           useRoutingFeatures = lib.mkDefault "both";
           # OpenSSH answers on the tailnet too, with the admin keys. Tailscale

@@ -1,0 +1,42 @@
+{pkgs, ...}: {
+  nixpkgs.hostPlatform = "aarch64-darwin";
+  system.stateVersion = 7;
+  system.primaryUser = "sacha";
+  users.users.sacha.home = "/Users/sacha";
+
+  networking = {
+    hostName = "sacha-neo";
+    localHostName = "sacha-neo";
+    computerName = "sacha-neo";
+  };
+
+  environment = {
+    # Accept only the empty, comments-only file from the Determinate installer.
+    etc."nix/nix.custom.conf".knownSha256Hashes = [
+      "3bd68ef979a42070a44f8d82c205cfd8e8cca425d91253ec2c10a88179bb34aa"
+    ];
+    systemPackages = with pkgs; [
+      age
+      brave-origin
+      ghostty-bin
+      git
+      keepassxc
+      sops
+    ];
+  };
+  programs.zsh.enable = true;
+
+  services.openssh = {
+    enable = true;
+    allowUsers = ["sacha"];
+    # macOS uses launchd socket activation. Restrict logins in sshd itself.
+    extraConfig = ''
+      AllowUsers sacha@100.64.0.0/10 sacha@fd7a:115c:a1e0::/48
+      AuthenticationMethods publickey
+      AuthorizedKeysFile none
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin no
+    '';
+  };
+}

@@ -1,4 +1,6 @@
 {inputs, ...}: {
+  flake.darwinModules.rex = import ./rex-darwin.nix {inherit (inputs) rex;};
+
   # Rex, the terminal and session server from Superlogical. Every host that imports this
   # module gets the rex client, its terminfo entry and its ssh guard. A host that sets
   # rex.server.enable also runs the shared server on /run/rex/server.sock.

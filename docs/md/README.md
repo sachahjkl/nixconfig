@@ -4,6 +4,32 @@ This folder records the intent of this configuration: the purpose, the design de
 
 ## Overview
 
+- **Shared services.** Hosts select named modules. Keep each service's NixOS
+  and Darwin implementations together in `modules/`. Both platforms use
+  the same Syncthing peer list, folder definition and network settings;
+  systemd and launchd handle startup separately. Tailscale shares its
+  enablement while each desktop uses its own menu implementation.
+
+- **sacha-neo.** Keep the Apple Silicon Mac in `darwinConfigurations` so the
+  Linux package and deployment outputs stay Linux-only. Determinate manages
+  Nix; nix-darwin manages Git, Tailscale and the existing macOS account.
+  Accept SSH logins for sacha with the shared admin keys from Tailscale
+  address ranges. Keep the Mac's outgoing key separate from the admin list.
+  Install Brave Origin and KeePassXC from the pinned Nixpkgs. Run Syncthing
+  as the logged-in user, with a loopback GUI and direct Tailscale connections.
+  Pair only with homelab for the personal KeePassXC folder. Do not share
+  ProjectSecrets with the Mac. SOPS uses the user's age key outside the store.
+  Use the native Rex app for tools that honor `TERMINAL`, keeping Ghostty
+  available. The upstream Nix package supplies the CLI and terminfo only;
+  pin the signed app separately and let it manage the local server.
+  The menu bar controls the existing
+  Tailscale daemon through its CLI so the Mac keeps one network identity.
+  Use the laptop's SOPS-managed `far-from-home` identity for SSH to inventory
+  hosts. Keep the Mac's Ed25519 key local and the shared admin list unchanged.
+  Install the signed Apple Silicon releases of Hex and OpenCode through Nix.
+  Expose the CLI bundled with OpenCode Desktop to keep both clients on the
+  same release. Leave local accounts, permissions and session data in place.
+
 - **Ivoire Songbook.** The application repository owns the Nomad job, volume and
   Traefik route. Allow its GitHub identity on `main` only for production. Other
   repositories still use `master`. Keep the email token in SOPS and provision it

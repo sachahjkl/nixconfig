@@ -1,4 +1,41 @@
-{self, ...}: {
+{
+  self,
+  inputs,
+  ...
+}: {
+  flake.darwinModules.ssh = {
+    config,
+    lib,
+    ...
+  }: let
+    inventory = import ../../inventory.nix;
+    user = config.system.primaryUser;
+    home = config.users.users.${user}.home;
+    hosts = lib.filterAttrs (name: entry: name != config.networking.hostName && entry ? tailnet) inventory;
+    names = lib.concatMap (name: [name "${name}.panthera-python.ts.net" hosts.${name}.tailnet]) (builtins.attrNames hosts);
+  in {
+    imports = [inputs.sops-nix.darwinModules.sops];
+    sops = {
+      age.keyFile = "${home}/.config/sops/age/keys.txt";
+      age.sshKeyPaths = [];
+      gnupg.sshKeyPaths = [];
+      secrets."ssh/far-from-home/private" = {
+        sopsFile = ../../secrets/shared.yaml;
+        path = "${home}/.ssh/far-from-home";
+        owner = user;
+        group = "staff";
+        mode = "0600";
+      };
+    };
+    environment.variables.SOPS_AGE_KEY_FILE = config.sops.age.keyFile;
+    programs.ssh.extraConfig = lib.mkBefore ''
+      Match localuser ${user} host ${lib.concatStringsSep "," names}
+        IdentitiesOnly yes
+        IdentityFile ~/.ssh/far-from-home
+      Host *
+    '';
+  };
+
   flake.nixosModules.ssh = {
     config,
     lib,
