@@ -35,7 +35,9 @@ This folder records the intent of this configuration: the purpose, the design de
   backend and the ProjectSecrets plugin do not belong on this Mac.
   Start Fish for interactive login terminals. Keep zsh as the macOS login
   shell so scripts and remote commands keep their existing shell semantics.
-  Share the laptop's Vi bindings, aliases and Carapace completions.
+  Share the laptop's Vi bindings, aliases and Carapace completions. Use
+  Starship for interactive Fish prompts. Keep Fastfetch available on demand
+  with the native macOS logo.
 
 - **Ivoire Songbook.** The application repository owns the Nomad job, volume and
   Traefik route. Allow its GitHub identity on `main` only for production. Other

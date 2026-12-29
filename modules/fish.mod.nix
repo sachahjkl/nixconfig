@@ -21,6 +21,7 @@ in {
       eza
       fzf
       neovim
+      starship
       zoxide
     ];
     programs.fish = {
@@ -31,6 +32,7 @@ in {
         + ''
           ${lib.getExe pkgs.fzf} --fish | source
           ${lib.getExe pkgs.zoxide} init fish --cmd cd | source
+          ${lib.getExe pkgs.starship} init fish | source
         '';
     };
     programs.zsh.interactiveShellInit = lib.mkAfter ''

@@ -1,4 +1,8 @@
 {self, ...}: {
+  flake.darwinModules.packages = {pkgs, ...}: {
+    environment.systemPackages = [pkgs.fastfetch];
+  };
+
   flake.nixosModules.packages = {
     config,
     pkgs,
