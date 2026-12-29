@@ -1,5 +1,6 @@
 {self, ...}: {
   flake.darwinModules.packages = {pkgs, ...}: {
+    imports = [./stremio-darwin.nix];
     environment.systemPackages = [pkgs.fastfetch];
   };
 

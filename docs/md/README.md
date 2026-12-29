@@ -26,7 +26,10 @@ This folder records the intent of this configuration: the purpose, the design de
   Tailscale daemon through its CLI so the Mac keeps one network identity.
   Use the laptop's SOPS-managed `far-from-home` identity for SSH to inventory
   hosts. Keep the Mac's Ed25519 key local and the shared admin list unchanged.
-  Install the signed Apple Silicon releases of Hex and OpenCode through Nix.
+  Install the signed Apple Silicon releases of Hex, OpenCode and Stremio
+  through Nix. Keep Stremio's disk image intact in the store. Copy the app
+  into the user's Applications folder with ditto because the store drops
+  the extended attributes that hold signatures for scripts and media.
   Expose the CLI bundled with OpenCode Desktop to keep both clients on the
   same release. Leave local accounts, permissions and session data in place.
   Reuse the laptop's OpenCode instructions, skills and initial CLI preferences.
