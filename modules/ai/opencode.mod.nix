@@ -156,7 +156,20 @@
       settings = cfg.initialCliSettings;
     };
 
-    upstreamOpencode = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode;
+    packagedOpenCode = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode;
+    stableOpenCodeVersion = "2.7.0";
+    upstreamOpencode =
+      if lib.versionOlder packagedOpenCode.version stableOpenCodeVersion
+      then
+        packagedOpenCode.overrideAttrs {
+          version = stableOpenCodeVersion;
+          src = pkgs.fetchurl {
+            url = "https://github.com/anomalyco/opencode/releases/download/v${stableOpenCodeVersion}/opencode-linux-x64.tar.gz";
+            hash = "sha256-2jB5rQqA+ixMdRrFoU4db3h38lKcvEF6A5/lY+cXHGA=";
+          };
+          meta = packagedOpenCode.meta // {changelog = "https://github.com/anomalyco/opencode/releases/tag/v${stableOpenCodeVersion}";};
+        }
+      else packagedOpenCode;
     mcpNixos = pkgs.mcp-nixos;
 
     wrappedOpenCode = pkgs.writeShellScriptBin "opencode" ''

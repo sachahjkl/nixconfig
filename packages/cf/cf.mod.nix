@@ -9,16 +9,16 @@ _: {
     # ./package-lock.json and refreshes both hashes.
     packages.cf = pkgs.buildNpmPackage rec {
       pname = "cf";
-      version = "1.0.0-beta.29";
+      version = "1.4.0";
 
       src = pkgs.fetchurl {
         url = "https://registry.npmjs.org/cf/-/cf-${version}.tgz";
-        hash = "sha256-kU8D738RYGExOtD2pcghlrzOPTETsIj5mJEz+o3JsKI=";
+        hash = "sha256-p6L2TgBDV1qV2EPoQ6TQnSOiFoUt3C/1EjODcz6pDsU=";
       };
 
       sourceRoot = "package";
       nodejs = pkgs.nodejs_22;
-      npmDepsHash = "sha256-88M2uJzhTV4Ee48vtKnhliKpFG3CTcIYwySM4YacBSA=";
+      npmDepsHash = "sha256-0tAAP+D+yFlApWPpAyipIscSNn9Flnm2vUnroLAD0C8=";
       npmFlags = ["--ignore-scripts"];
       dontNpmBuild = true;
 

@@ -1,26 +1,26 @@
 _: {
   perSystem = {pkgs, ...}: let
-    version = "0.4.80";
+    version = "0.4.92";
     platform =
       if pkgs.stdenv.hostPlatform.system == "x86_64-linux"
       then {
         asset = "moshi-hook_Linux_x86_64.tar.gz";
-        hash = "sha256-GqAMJlKMKQamzke/T+NFnmZuwa9AQ7CVu9Lz2nTRfoU=";
+        hash = "sha256-w6pGzTWyVz/1ePgUry8uY9XmDmQLXBcqfMoGjMm17Ec=";
       }
       else if pkgs.stdenv.hostPlatform.system == "aarch64-linux"
       then {
         asset = "moshi-hook_Linux_arm64.tar.gz";
-        hash = "sha256-eIWqsqakpNfpUR4AkThGDA6j+IQFkzIBECMTxOQl2Qo=";
+        hash = "sha256-EcwMbIoQSfG/S+4VLMrcnrlVCn+OESjV7o/aBvwxAYg=";
       }
       else if pkgs.stdenv.hostPlatform.system == "x86_64-darwin"
       then {
         asset = "moshi-hook_Darwin_x86_64.tar.gz";
-        hash = "sha256-rZwUHcJtXH0ktq8+fWNsN2NPXvkK+8CSWCNKgNy2jVs=";
+        hash = "sha256-/yktRQ4iey/D23v0qvsyuNNFMM8BABTuy55rAzhMWFU=";
       }
       else if pkgs.stdenv.hostPlatform.system == "aarch64-darwin"
       then {
         asset = "moshi-hook_Darwin_arm64.tar.gz";
-        hash = "sha256-ato26OJw0/CifCv4nK/S/U1sEYcz4cj5mq3zQq09I+U=";
+        hash = "sha256-DvcrKqH4GcZboieIo8HDwJ8+ZgCqwVUTcyvALUJ1mfU=";
       }
       else throw "Unsupported platform for moshi-hook: ${pkgs.stdenv.hostPlatform.system}";
   in {

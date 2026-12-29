@@ -2,16 +2,16 @@
   perSystem = {pkgs, ...}: {
     packages.opencodeTelegramBot = pkgs.buildNpmPackage rec {
       pname = "opencode-telegram-bot";
-      version = "0.26.6";
+      version = "0.32.1";
 
       src = pkgs.fetchFromGitHub {
         owner = "grinev";
         repo = "opencode-telegram-bot";
         rev = "v${version}";
-        hash = "sha256-ysLqNhDlRMZJIvRhFtF5iFvmHIOkhd1esO4VvWs6Jqc=";
+        hash = "sha256-XEi7ggIEK4cUJoCgUfJwwXNEhgmglh3BwaSqLTI7O5E=";
       };
 
-      npmDepsHash = "sha256-g3i+CQ0GluD6XiN6aS644Fl1UK3T3DTPoVs1XH+9jQY=";
+      npmDepsHash = "sha256-dCp2fBhsNNP13zKd7zR8KZxlbXa5jgaFeVWwbQCvjhM=";
 
       meta = {
         description = "Telegram client for OpenCode";
