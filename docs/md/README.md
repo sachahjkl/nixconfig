@@ -29,6 +29,10 @@ This folder records the intent of this configuration: the purpose, the design de
   Install the signed Apple Silicon releases of Hex and OpenCode through Nix.
   Expose the CLI bundled with OpenCode Desktop to keep both clients on the
   same release. Leave local accounts, permissions and session data in place.
+  Reuse the laptop's OpenCode instructions, skills and initial CLI preferences.
+  Keep the Mac's permission policy and local configuration. Load session mail
+  and its terminal inbox from the pinned plugin sources. The Linux keyring
+  backend and the ProjectSecrets plugin do not belong on this Mac.
 
 - **Ivoire Songbook.** The application repository owns the Nomad job, volume and
   Traefik route. Allow its GitHub identity on `main` only for production. Other
