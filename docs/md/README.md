@@ -22,6 +22,8 @@ This folder records the intent of this configuration: the purpose, the design de
   Use the native Rex app for tools that honor `TERMINAL`, keeping Ghostty
   available. The upstream Nix package supplies the CLI and terminfo only;
   pin the signed app separately and let it manage the local server.
+  Link the system's Rex entry into `~/.terminfo/78`. Apple's interactive
+  zsh looks up the terminal before nix-darwin sets `TERMINFO_DIRS`.
   The menu bar controls the existing
   Tailscale daemon through its CLI so the Mac keeps one network identity.
   Use the laptop's SOPS-managed `far-from-home` identity for SSH to inventory
