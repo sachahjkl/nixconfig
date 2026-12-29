@@ -26,7 +26,9 @@ This folder records the intent of this configuration: the purpose, the design de
   Tailscale daemon through its CLI so the Mac keeps one network identity.
   Use the laptop's SOPS-managed `far-from-home` identity for SSH to inventory
   hosts. Keep the Mac's Ed25519 key local and the shared admin list unchanged.
-  Install the signed Apple Silicon releases of Hex, OpenCode and Stremio
+  Use Switchblade as the launcher. Keep Spotlight's shortcut available
+  and let the user choose the Switchblade shortcut during setup.
+  Install the signed Apple Silicon releases of Hex, OpenCode, Switchblade and Stremio
   through Nix. Keep Stremio's disk image intact in the store. Copy the app
   into the user's Applications folder with ditto because the store drops
   the extended attributes that hold signatures for scripts and media.

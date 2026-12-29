@@ -1,7 +1,10 @@
 {self, ...}: {
   flake.darwinModules.packages = {pkgs, ...}: {
     imports = [./stremio-darwin.nix];
-    environment.systemPackages = [pkgs.fastfetch];
+    environment.systemPackages = [
+      pkgs.fastfetch
+      (pkgs.callPackage ./switchblade-darwin.nix {})
+    ];
   };
 
   flake.nixosModules.packages = {
