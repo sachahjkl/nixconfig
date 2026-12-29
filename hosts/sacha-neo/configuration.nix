@@ -20,7 +20,6 @@
       brave-origin
       ghostty-bin
       git
-      keepassxc
       sops
     ];
   };

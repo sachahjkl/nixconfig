@@ -11,6 +11,7 @@
       self.darwinModules.tailscale
       self.darwinModules.ssh
       self.darwinModules.keepassSync
+      self.darwinModules.keepassBrowser
       self.darwinModules.rex
       self.darwinModules.hex
       self.darwinModules.opencode

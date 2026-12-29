@@ -91,7 +91,10 @@ This folder records the intent of this configuration: the purpose, the design de
 - **Android pairing.** House-desktop and homelab keep their direct links to the Pixel at its Tailscale address. The phone can still sync with either replica when the other is offline.
 
 - **KeePassXC replicas.** House-desktop, house-laptop and homelab share the personal folder over Tailscale. Each keeps its own Syncthing identity in persistent local state. The workstation option starts the tray and syncs the encrypted databases under Documents. House-laptop shares only this folder. If the option is off on house-desktop, remove the personal folder from the local Syncthing configuration before startup. Keep its local files and other shares, because Syncthing still runs for ProjectSecrets. Restic covers the server folder through its parent. Retain remote file versions because deletion propagates before the next backup. Keep conflict copies because Syncthing cannot merge database entries.
-- **Browser access.** Brave Origin needs its own native messaging directory. Link the KeePassXC package manifest there so updates keep the proxy path valid. Seed the browser setting only on first use. Pairing belongs to the user.
+- **Browser access.** KeePassXC's Brave checkbox targets `Brave-Browser`.
+  Brave Origin reads `Brave-Origin/NativeMessagingHosts` on both systems.
+  Link the package manifest there so updates keep the proxy path valid.
+  Seed browser integration only on first use. Pairing belongs to the user.
 
 - **Bitwarden CLI on workstations.** The CLI works without a desktop window. Keep personal and work accounts in separate data directories. Browser automation uses its own site-specific secrets.
   The user selects one login by ID in a terminal. Require the exact HTTPS origin on the item to prevent a work SSO password from reaching a relying site. Copy only the username and password. Repeat the import after a password change.
