@@ -41,6 +41,10 @@ This folder records the intent of this configuration: the purpose, the design de
   Pin the Horizon launcher for Apple Silicon. Let it manage game versions
   and prepare resources from the user's Minecraft Java Edition account.
   Keep worlds and account data outside the Nix store.
+  Keep Prism Launcher alongside Horizon for Java Edition instances.
+  Use the upstream macOS bundles of Prism and Moonlight to preserve their
+  signatures. Moonlight connects to Sunshine on house-desktop. Keep Sunshine
+  on demand and persist its identity and paired clients across reboots.
   Use Switchblade as the launcher. Keep Spotlight's shortcut available
   and let the user choose the Switchblade shortcut during setup.
   Install the signed Apple Silicon releases of Hex, OpenCode, Switchblade and Stremio
