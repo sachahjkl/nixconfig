@@ -4,6 +4,77 @@ This folder records the intent of this configuration: the purpose, the design de
 
 ## Overview
 
+- **Shared services.** Hosts select named modules. Keep each service's NixOS
+  and Darwin implementations together in `modules/`. Both platforms use
+  the same Syncthing peer list, folder definition and network settings;
+  systemd and launchd handle startup separately. Tailscale shares its
+  enablement while each desktop uses its own menu implementation.
+
+- **sacha-neo.** Keep the Apple Silicon Mac in `darwinConfigurations` so the
+  Linux package and deployment outputs stay Linux-only. Determinate manages
+  Nix; nix-darwin manages Git, Tailscale and the existing macOS account.
+  Use Touch ID for local sudo prompts. Require approval for each new sudo
+  session because a system built from the user's checkout runs code as root.
+  Use Cloudflare's public resolvers on Wi-Fi. Both answered consistently
+  on the local network where Quad9 refused queries or timed out.
+  Accept SSH logins for sacha with the shared admin keys from Tailscale
+  address ranges. Keep the Mac's outgoing key separate from the admin list.
+  Install Brave Origin and KeePassXC from the pinned Nixpkgs. Brave resets
+  its Sparkle preferences on launch. Provide a user profile that enforces
+  the two updater settings for Finder, Dock and link launches alike.
+  Leave component and extension updates enabled. Run Syncthing
+  as the logged-in user, with a loopback GUI and direct Tailscale connections.
+  Pair only with homelab for the personal KeePassXC folder. Do not share
+  ProjectSecrets with the Mac. SOPS uses the user's age key outside the store.
+  Use the native Rex app for tools that honor `TERMINAL`, keeping Ghostty
+  available. The upstream Nix package supplies the CLI and terminfo only;
+  pin the signed app separately and let it manage the local server.
+  Link the system's Rex entry into `~/.terminfo/78`. Apple's interactive
+  zsh looks up the terminal before nix-darwin sets `TERMINFO_DIRS`.
+  The menu bar controls the existing
+  Tailscale daemon through its CLI so the Mac keeps one network identity.
+  Use the laptop's SOPS-managed `far-from-home` identity for SSH to inventory
+  hosts. Keep the Mac's Ed25519 key local and the shared admin list unchanged.
+  Skip standard window transitions so new windows respond immediately.
+  Use the scale effect because the Dock requires a minimize effect.
+  Let macOS manage windows, Spaces and the menu bar. Separate overlays
+  did not track native window decorations reliably.
+  Use AnyDrag for Option-drag without changing the window layout. Start
+  the installed app so Accessibility points to a stable location.
+  Keep three-finger swipes for Spaces. Give AltTab exclusive use of
+  horizontal four-finger swipes. Show window thumbnails during the gesture
+  and focus the selected window only when the fingers lift.
+  Start Stats and KeePassXC at login. Leave Auto-Type permissions, entry
+  matching and Tuta sign-in to the user.
+  Pin the Horizon launcher for Apple Silicon. Let it manage game versions
+  and prepare resources from the user's Minecraft Java Edition account.
+  Keep worlds and account data outside the Nix store.
+  Keep Prism Launcher alongside Horizon for Java Edition instances.
+  Use the upstream macOS bundles of Prism and Moonlight to preserve their
+  signatures. Moonlight connects to Sunshine on house-desktop. Keep Sunshine
+  on demand and persist its identity and paired clients across reboots.
+  Start Switchblade with a user launch agent so its shortcut works after
+  login. Leave shortcut selection to the user. Keep the app's own login
+  item off to avoid two launch requests.
+  Install the signed Apple Silicon releases of Hex, OpenCode, Switchblade and Stremio
+  through Nix. Keep Stremio's disk image intact in the store. Copy the app
+  into the user's Applications folder with ditto because the store drops
+  the extended attributes that hold signatures for scripts and media.
+  Expose the CLI bundled with OpenCode Desktop to keep both clients on the
+  same release. Leave local accounts, permissions and session data in place.
+  Reuse the laptop's OpenCode instructions, skills and initial CLI preferences.
+  Keep the Mac's permission policy and local configuration. Load session mail
+  and its terminal inbox from the pinned plugin sources. The Linux keyring
+  backend and the ProjectSecrets plugin do not belong on this Mac.
+  Start Fish for interactive login terminals. Keep zsh as the macOS login
+  shell so scripts and remote commands keep their existing shell semantics.
+  An interactive shell can inherit the nix-darwin initialization flag with
+  a shortened PATH. Restore the system bin directory before loading fzf,
+  which looks up its own executable even when invoked by absolute path.
+  Share the laptop's Vi bindings, aliases and Carapace completions. Use
+  Starship for interactive Fish prompts. Keep Fastfetch available on demand
+  with the native macOS logo.
+
 - **Ivoire Songbook.** The application repository owns the Nomad job, volume and
   Traefik route. Allow its GitHub identity on `main` only for production. Other
   repositories still use `master`. Keep the email token in SOPS and provision it
@@ -58,7 +129,10 @@ This folder records the intent of this configuration: the purpose, the design de
 - **Android pairing.** House-desktop and homelab keep their direct links to the Pixel at its Tailscale address. The phone can still sync with either replica when the other is offline.
 
 - **KeePassXC replicas.** House-desktop, house-laptop and homelab share the personal folder over Tailscale. Each keeps its own Syncthing identity in persistent local state. The workstation option starts the tray and syncs the encrypted databases under Documents. House-laptop shares only this folder. If the option is off on house-desktop, remove the personal folder from the local Syncthing configuration before startup. Keep its local files and other shares, because Syncthing still runs for ProjectSecrets. Restic covers the server folder through its parent. Retain remote file versions because deletion propagates before the next backup. Keep conflict copies because Syncthing cannot merge database entries.
-- **Browser access.** Brave Origin needs its own native messaging directory. Link the KeePassXC package manifest there so updates keep the proxy path valid. Seed the browser setting only on first use. Pairing belongs to the user.
+- **Browser access.** KeePassXC's Brave checkbox targets `Brave-Browser`.
+  Brave Origin reads `Brave-Origin/NativeMessagingHosts` on both systems.
+  Link the package manifest there so updates keep the proxy path valid.
+  Seed browser integration only on first use. Pairing belongs to the user.
 
 - **Bitwarden CLI on workstations.** The CLI works without a desktop window. Keep personal and work accounts in separate data directories. Browser automation uses its own site-specific secrets.
   The user selects one login by ID in a terminal. Require the exact HTTPS origin on the item to prevent a work SSO password from reaching a relying site. Copy only the username and password. Repeat the import after a password change.

@@ -1,6 +1,34 @@
 # nixconfig
 
-Sacha's NixOS flake.
+Sacha's NixOS and macOS flake.
+
+## sacha-neo (Apple Silicon)
+
+Install [Determinate Nix](https://determinate.systems/download/). Before the
+first activation, restore the shared age identity to `~/.config/sops/age/keys.txt`
+(mode `0600`) and create `~/.ssh` (mode `0700`). SOPS installs `far-from-home`
+for SSH to inventory hosts. Keep both private keys outside the checkout.
+Run from the repository root in a new terminal:
+
+```sh
+nix build path:.#darwinConfigurations.sacha-neo.system --no-write-lock-file
+sudo ./result/sw/bin/darwin-rebuild switch --flake path:.#sacha-neo
+sudo /run/current-system/sw/bin/tailscale up --hostname=sacha-neo
+```
+
+Follow the Tailscale login link once. For subsequent changes run
+`sudo darwin-rebuild switch --flake path:.#sacha-neo`.
+Apple's SSH server accepts `sacha` with the shared admin keys from Tailscale
+address ranges. This limits authentication; launchd still listens on port 22
+on all interfaces. The Mac's client key is registered separately in `flake.keys`.
+
+On a new Syncthing installation, verify the local device ID and Tailscale IP
+against `inventory.nix` before enabling the share on homelab. Open
+`~/Documents/KeePassXC/Sacha.kdbx` after the initial sync completes.
+
+Launch Hex and OpenCode from `/Applications/Nix Apps/`. Grant Hex microphone
+and accessibility permissions for dictation. The `opencode` command uses
+the CLI bundled with the Nix-managed desktop app.
 
 ## Layout
 

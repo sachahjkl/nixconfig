@@ -1,5 +1,5 @@
 {
-  description = "Sacha's NixOS system configuration";
+  description = "Sacha's NixOS and macOS configurations";
 
   # Flake `nixConfig` must be a literal. Keep these lists in sync with nix-config.nix.
   nixConfig = {

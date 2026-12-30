@@ -12,6 +12,12 @@
     sops = inputs.sops-nix.nixosModules.sops;
   };
 
+  options.flake.darwinModules = lib.mkOption {
+    type = lib.types.lazyAttrsOf lib.types.raw;
+    default = {};
+    description = "Reusable nix-darwin modules.";
+  };
+
   options.flake.lib = lib.mkOption {
     type = lib.types.attrs;
     default = {};

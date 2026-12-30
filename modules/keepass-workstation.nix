@@ -4,14 +4,8 @@
   pkgs,
   ...
 }: let
-  browser = ".config/BraveSoftware/Brave-Origin";
-  manifest = "org.keepassxc.keepassxc_browser.json";
+  browser = import ./keepass-browser.nix {inherit pkgs;};
   setOption = option: "${pkgs.crudini}/bin/crudini --set %h/.config/keepassxc/keepassxc.ini ${option}";
-  initialSettings = pkgs.writeText "keepassxc.ini" ''
-    [Browser]
-    Enabled=true
-    UpdateBinaryPath=false
-  '';
 in {
   options.services.keepassSync.enable = lib.mkEnableOption "personal KeePassXC sync and desktop integration";
 
@@ -39,9 +33,9 @@ in {
         };
       };
       tmpfiles.rules = [
-        "C ${config.homeDirectory}/.config/keepassxc/keepassxc.ini 0600 ${config.userName} users - ${initialSettings}"
+        "C ${config.homeDirectory}/.config/keepassxc/keepassxc.ini 0600 ${config.userName} users - ${browser.initialSettings}"
       ];
     };
-    hjem.users.${config.userName}.files."${browser}/NativeMessagingHosts/${manifest}".source = "${pkgs.keepassxc}/etc/chromium/native-messaging-hosts/${manifest}";
+    hjem.users.${config.userName}.files.".config/${browser.directory}/${browser.name}".source = browser.source;
   };
 }
