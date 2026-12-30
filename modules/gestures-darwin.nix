@@ -7,61 +7,43 @@
   user = lib.escapeShellArg config.system.primaryUser;
   gestures = config.system.defaults.trackpad;
   app = pkgs.stdenvNoCC.mkDerivation rec {
-    pname = "opengestures";
-    version = "1.0.0";
+    pname = "alt-tab-macos";
+    version = "11.12.0";
     src = pkgs.fetchurl {
-      url = "https://github.com/01wil/OpenGestures/releases/download/v${version}/OpenGestures-${version}.zip";
-      hash = "sha256-GeT+Ps+1DO6Ey/zyB9LZyu9a3lhS1FD2dZbEKV7mYPY=";
+      url = "https://github.com/lwouis/alt-tab-macos/releases/download/v${version}/AltTab-${version}.zip";
+      hash = "sha256-nfMACtTkIyZ8Mgf3zuUfTQmxNibREjGulXjctgne8m4=";
     };
     nativeBuildInputs = [pkgs.unzip];
-    sourceRoot = "OpenGestures.app";
+    sourceRoot = "AltTab.app";
+    # Keep the upstream code signature intact.
     dontFixup = true;
     installPhase = ''
       mkdir -p "$out/Applications"
-      cp -R . "$out/Applications/OpenGestures.app"
+      cp -R . "$out/Applications/AltTab.app"
     '';
   };
-  initialConfig = pkgs.writeText "opengestures.json" (builtins.toJSON {
-    version = 2;
-    settings = {
-      checkForUpdates = false;
-      launchAtLogin = false;
-    };
-    bindings = [
-      {
-        gesture = "swipe.4.right";
-        action.type = "previousWindow";
-      }
-      {
-        gesture = "swipe.4.left";
-        action.type = "nextWindow";
-      }
-    ];
-  });
-  start = pkgs.writeShellScript "start-opengestures" ''
-    set -eu
-    umask 077
-    dir="''${XDG_CONFIG_HOME:-$HOME/.config}/opengestures"
-    mkdir -p "$dir"
-    if [[ ! -e "$dir/config.json" && ! -L "$dir/config.json" ]]; then
-      /bin/cp ${initialConfig} "$dir/config.json"
-      /bin/chmod 600 "$dir/config.json"
-    fi
-    exec /usr/bin/open -g "/Applications/Nix Apps/OpenGestures.app"
-  '';
 in {
   environment.systemPackages = [app];
-  system.defaults.trackpad = {
-    TrackpadThreeFingerHorizSwipeGesture = 2;
-    TrackpadFourFingerHorizSwipeGesture = 0;
+  system.defaults = {
+    CustomUserPreferences."com.lwouis.alt-tab-macos" = {
+      nextWindowGesture = "3";
+      appearanceStyle = "0";
+      shortcutStyle = "0";
+      updatePolicy = "0";
+      startAtLogin = "false";
+    };
+    trackpad = {
+      TrackpadThreeFingerHorizSwipeGesture = 2;
+      TrackpadFourFingerHorizSwipeGesture = 0;
+    };
   };
   # The Dock also reads per-host gesture settings outside the trackpad domains.
   system.activationScripts.preActivation.text = lib.mkAfter ''
     launchctl asuser "$(id -u ${user})" sudo -H -u ${user} /usr/bin/defaults -currentHost write -g com.apple.trackpad.threeFingerHorizSwipeGesture -int ${toString gestures.TrackpadThreeFingerHorizSwipeGesture}
     launchctl asuser "$(id -u ${user})" sudo -H -u ${user} /usr/bin/defaults -currentHost write -g com.apple.trackpad.fourFingerHorizSwipeGesture -int ${toString gestures.TrackpadFourFingerHorizSwipeGesture}
   '';
-  launchd.user.agents.opengestures.serviceConfig = {
-    ProgramArguments = ["${start}"];
+  launchd.user.agents.alttab.serviceConfig = {
+    ProgramArguments = ["/usr/bin/open" "-g" "/Applications/Nix Apps/AltTab.app"];
     RunAtLoad = true;
   };
 }

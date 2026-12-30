@@ -41,10 +41,9 @@ This folder records the intent of this configuration: the purpose, the design de
   did not track native window decorations reliably.
   Use AnyDrag for Option-drag without changing the window layout. Start
   the installed app so Accessibility points to a stable location.
-  Keep three-finger swipes for Spaces. Four fingers walk window history
-  directly. Repeated Command-Tab shows the switcher and alternates between
-  two apps instead of advancing through history. Seed only those gestures
-  before OpenGestures first starts, then keep the user's edits.
+  Keep three-finger swipes for Spaces. Give AltTab exclusive use of
+  horizontal four-finger swipes. Show window thumbnails during the gesture
+  and focus the selected window only when the fingers lift.
   Start Stats and KeePassXC at login. Leave Auto-Type permissions, entry
   matching and Tuta sign-in to the user.
   Pin the Horizon launcher for Apple Silicon. Let it manage game versions
