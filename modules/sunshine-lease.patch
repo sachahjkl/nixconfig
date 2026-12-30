@@ -1,0 +1,782 @@
+diff --git a/src/main.cpp b/src/main.cpp
+index f349a23..5cf9683 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -47,6 +47,7 @@
+ #ifdef __linux__
+   #include "platform/common.h"
+   #include "platform/linux/misc.h"
++  #include "platform/linux/output_lease.h"
+ #endif
+
+ using namespace std::literals;
+@@ -441,6 +442,13 @@ int main(int argc, char *argv[]) {
+   // If any of the following fail, we log an error and continue event though sunshine will not function correctly.
+   // This allows access to the UI to fix configuration problems or view the logs.
+
++#ifdef __linux__
++  const bool use_output_lease = shojiwm::output_lease_t::enabled();
++  std::unique_ptr<shojiwm::output_lease_t> probe_lease;
++  if (use_output_lease && shojiwm::output_lease_t::valid_config(config::video.capture, config::video.output_name)) {
++    probe_lease = shojiwm::output_lease_t::acquire(config::video.output_name, {1920, 1080, 60});
++  }
++#endif
+   auto platf_deinit_guard = platf::init();
+   if (!platf_deinit_guard) {
+     BOOST_LOG(error) << "Platform failed to initialize"sv;
+@@ -458,9 +466,17 @@ int main(int argc, char *argv[]) {
+     BOOST_LOG(warning) << "No gamepad input is available"sv;
+   }
+
++#ifdef __linux__
++  if (use_output_lease && !probe_lease) {
++    BOOST_LOG(error) << "Cannot lease the configured output for the startup encoder probe"sv;
++  } else
++#endif
+   if (video::probe_encoders()) {
+     BOOST_LOG(error) << "Video failed to find working encoder"sv;
+   }
++#ifdef __linux__
++  probe_lease.reset();
++#endif
+
+   if (http::init()) {
+     BOOST_LOG(fatal) << "HTTP interface failed to initialize"sv;
+diff --git a/src/nvhttp.cpp b/src/nvhttp.cpp
+index 8e33cad..ebabde2 100644
+--- a/src/nvhttp.cpp
++++ b/src/nvhttp.cpp
+@@ -475,21 +475,29 @@ namespace nvhttp {
+     std::copy(rikey.cbegin(), rikey.cend(), std::back_inserter(launch_session->gcm_key));
+
+     launch_session->host_audio = host_audio;
+-    std::stringstream mode = std::stringstream(get_arg(args, "mode", "0x0x0"));
+-    // Split mode by the char "x", to populate width/height/fps
+-    int x = 0;
+-    std::string segment;
+-    while (std::getline(mode, segment, 'x')) {
+-      if (x == 0) {
++    const auto requested_mode = get_arg(args, "mode", "0x0x0");
++#ifdef __linux__
++    launch_session->leased_output = shojiwm::output_lease_t::enabled();
++    if (launch_session->leased_output) {
++      if (auto mode = shojiwm::mode_t::parse(requested_mode)) {
++        launch_session->width = mode->width;
++        launch_session->height = mode->height;
++        launch_session->fps = mode->fps;
++      }
++    } else
++#endif
++    {
++      std::stringstream mode {requested_mode};
++      std::string segment;
++      if (std::getline(mode, segment, 'x')) {
+         launch_session->width = atoi(segment.c_str());
+       }
+-      if (x == 1) {
++      if (std::getline(mode, segment, 'x')) {
+         launch_session->height = atoi(segment.c_str());
+       }
+-      if (x == 2) {
++      if (std::getline(mode, segment, 'x')) {
+         launch_session->fps = atoi(segment.c_str());
+       }
+-      x++;
+     }
+     launch_session->unique_id = (get_arg(args, "uniqueid", "unknown"));
+     launch_session->appid = (int) util::from_view(get_arg(args, "appid", "unknown"));
+@@ -526,6 +534,41 @@ namespace nvhttp {
+     return launch_session;
+   }
+
++#ifdef __linux__
++  /**
++   * @brief Reserve the output before probing capture or starting an app.
++   * @param session Requested streaming session.
++   * @param no_active_sessions Whether any stream is still running.
++   * @param response The protocol response tree to populate on error.
++   * @return True when no lease is needed or the lease is ready.
++   */
++  bool prepare_output_lease(rtsp_stream::launch_session_t &session, bool no_active_sessions, pt::ptree &response) {
++    if (!session.leased_output) {
++      return true;
++    }
++
++    const shojiwm::mode_t mode {session.width, session.height, session.fps};
++    if (!shojiwm::output_lease_t::valid_config(config::video.capture, config::video.output_name)) {
++      response.put("root.<xmlattr>.status_code", 503);
++      response.put("root.<xmlattr>.status_message", "A virtual output requires capture=wlr and an output_name of 1 to 64 ASCII letters, digits or hyphens");
++    } else if (!mode.valid()) {
++      response.put("root.<xmlattr>.status_code", 400);
++      response.put("root.<xmlattr>.status_message", "Expected a valid WIDTHxHEIGHTxFPS mode");
++    } else if (!no_active_sessions) {
++      response.put("root.<xmlattr>.status_code", 503);
++      response.put("root.<xmlattr>.status_message", "The virtual output supports one stream at a time");
++    } else {
++      session.output_lease = shojiwm::output_lease_t::acquire(config::video.output_name, mode);
++      if (session.output_lease) {
++        return true;
++      }
++      response.put("root.<xmlattr>.status_code", 503);
++      response.put("root.<xmlattr>.status_message", "Cannot lease the configured output from ShojiWM");
++    }
++    return false;
++  }
++#endif
++
+   /**
+    * @brief Write a completed response to the client waiting for PIN approval.
+    *
+@@ -1377,7 +1420,14 @@ namespace nvhttp {
+     host_audio = util::from_view(get_arg(args, "localAudioPlayMode"));
+     auto launch_session = make_launch_session(host_audio, args);
+
+-    if (rtsp_stream::session_count() == 0) {
++    const bool no_active_sessions {rtsp_stream::session_count() == 0};
++#ifdef __linux__
++    if (!prepare_output_lease(*launch_session, no_active_sessions, tree)) {
++      tree.put("root.gamesession", 0);
++      return;
++    }
++#endif
++    if (no_active_sessions) {
+       // The display should be restored in case something fails as there are no other sessions.
+       revert_display_configuration = true;
+
+@@ -1433,7 +1483,16 @@ namespace nvhttp {
+     );
+     tree.put("root.gamesession", 1);
+
+-    rtsp_stream::launch_session_raise(launch_session);
++    if (!rtsp_stream::launch_session_raise(launch_session)) {
++      if (appid > 0) {
++        proc::proc.terminate();
++      }
++      tree.clear();
++      tree.put("root.<xmlattr>.status_code", 503);
++      tree.put("root.<xmlattr>.status_message", "Another stream is starting");
++      tree.put("root.gamesession", 0);
++      return;
++    }
+
+     // Stream was started successfully, we will revert the config when the app or session terminates
+     revert_display_configuration = false;
+@@ -1492,6 +1551,12 @@ namespace nvhttp {
+     }
+     const auto launch_session = make_launch_session(host_audio, args);
+
++#ifdef __linux__
++    if (!prepare_output_lease(*launch_session, no_active_sessions, tree)) {
++      tree.put("root.resume", 0);
++      return;
++    }
++#endif
+     if (no_active_sessions) {
+       // We want to prepare display only if there are no active sessions at
+       // the moment. This should be done before probing encoders as it could
+@@ -1534,7 +1599,12 @@ namespace nvhttp {
+     );
+     tree.put("root.resume", 1);
+
+-    rtsp_stream::launch_session_raise(launch_session);
++    if (!rtsp_stream::launch_session_raise(launch_session)) {
++      tree.clear();
++      tree.put("root.<xmlattr>.status_code", 503);
++      tree.put("root.<xmlattr>.status_message", "Another stream is starting");
++      tree.put("root.resume", 0);
++    }
+   }
+
+   /**
+diff --git a/src/platform/linux/output_lease.h b/src/platform/linux/output_lease.h
+new file mode 100644
+index 0000000..4f0fa89
+--- /dev/null
++++ b/src/platform/linux/output_lease.h
+@@ -0,0 +1,252 @@
++/**
++ * @file src/platform/linux/output_lease.h
++ * @brief ShojiWM output lease for streaming sessions.
++ */
++#pragma once
++
++#include <atomic>
++#include <cerrno>
++#include <charconv>
++#include <chrono>
++#include <cstdlib>
++#include <cstring>
++#include <initializer_list>
++#include <memory>
++#include <optional>
++#include <string>
++#include <string_view>
++#include <utility>
++
++#include <poll.h>
++#include <sys/socket.h>
++#include <sys/un.h>
++#include <unistd.h>
++
++namespace shojiwm {
++  /**
++   * @brief Mode requested by the Moonlight client.
++   */
++  struct mode_t {
++    int width {};  ///< Width in pixels.
++    int height {};  ///< Height in pixels.
++    int fps {};  ///< Refresh in whole hertz.
++
++    /**
++     * @brief Check the compositor's output mode limits.
++     * @return True when the mode is within the lease protocol limits.
++     */
++    bool valid() const {
++      return width >= 1 && width <= 16384 && height >= 1 && height <= 16384 && fps >= 1 && fps <= 1000;
++    }
++
++    /**
++     * @brief Parse all three components of a Moonlight mode.
++     * @param text The WIDTHxHEIGHTxFPS value from the launch or resume request.
++     * @return A valid mode, or no value for malformed or out-of-range input.
++     */
++    static std::optional<mode_t> parse(std::string_view text) {
++      if (text.empty()) {
++        return {};
++      }
++      mode_t mode;
++      for (auto *value : {&mode.width, &mode.height, &mode.fps}) {
++        auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), *value);
++        if (error != std::errc {}) {
++          return {};
++        }
++        if (value == &mode.fps) {
++          if (end != text.data() + text.size()) {
++            return {};
++          }
++        } else {
++          if (end == text.data() + text.size() || *end != 'x') {
++            return {};
++          }
++          text.remove_prefix(end - text.data() + 1);
++        }
++      }
++      return mode.valid() ? std::optional {mode} : std::nullopt;
++    }
++  };
++
++  /**
++   * @brief Own the socket that keeps a leased output alive.
++   */
++  class output_lease_t {
++  public:
++    /**
++     * @brief Check whether Sunshine requires a virtual output.
++     * @return True when the operator explicitly enabled output leases.
++     */
++    static bool enabled() {
++      const char *value = std::getenv("SUNSHINE_VIRTUAL_OUTPUT");
++      return value && std::string_view {value} == "1";
++    }
++
++    /**
++     * @brief Check that the capture settings can use a ShojiWM output lease.
++     * @param capture The configured capture backend.
++     * @param output The configured output name.
++     * @return True for a valid output name on the Wayland backend.
++     */
++    static bool valid_config(std::string_view capture, std::string_view output) {
++      return capture == "wlr" && valid_name(output);
++    }
++
++    /**
++     * @brief Ask ShojiWM for the output and wait for its acknowledgement.
++     * @param output The configured output name.
++     * @param mode Dimensions and refresh requested by the client.
++     * @return The open lease, or no lease if it cannot be acquired within two seconds.
++     */
++    static std::unique_ptr<output_lease_t> acquire(std::string_view output, mode_t mode) {
++      if (!valid_name(output) || !mode.valid()) {
++        return {};
++      }
++      const char *path = std::getenv("SHOJIWM_SOCKET");
++      sockaddr_un address {};
++      if (!path || !*path || std::strlen(path) >= sizeof(address.sun_path)) {
++        return {};
++      }
++      address.sun_family = AF_UNIX;
++      std::strcpy(address.sun_path, path);
++
++      std::unique_ptr<output_lease_t> lease {new output_lease_t};
++      if (in_use.exchange(true)) {
++        return {};
++      }
++      lease->owns_output = true;
++      lease->socket_fd = socket(AF_UNIX, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
++      if (lease->socket_fd < 0) {
++        return {};
++      }
++
++      const auto deadline = clock::now() + std::chrono::seconds {2};
++      const int fd = lease->socket_fd;
++      if (connect(fd, reinterpret_cast<const sockaddr *>(&address), sizeof(address)) < 0) {
++        if (errno != EINPROGRESS || !wait_for(fd, POLLOUT, deadline)) {
++          return {};
++        }
++        int error = 0;
++        socklen_t error_size = sizeof(error);
++        if (getsockopt(fd, SOL_SOCKET, SO_ERROR, &error, &error_size) < 0 || error != 0) {
++          return {};
++        }
++      }
++
++      const std::string command = "lease-output " + std::string {output} + ' ' + std::to_string(mode.width) + ' ' + std::to_string(mode.height) + ' ' + std::to_string(mode.fps * 1000) + '\n';
++      std::string_view remaining = command;
++      while (!remaining.empty()) {
++        if (!wait_for(fd, POLLOUT, deadline)) {
++          return {};
++        }
++        const auto count = send(fd, remaining.data(), remaining.size(), MSG_NOSIGNAL);
++        if (count > 0) {
++          remaining.remove_prefix(count);
++        } else if (count == 0 || (errno != EINTR && errno != EAGAIN && errno != EWOULDBLOCK)) {
++          return {};
++        }
++      }
++
++      remaining = "ok\n";
++      while (!remaining.empty()) {
++        if (!wait_for(fd, POLLIN, deadline)) {
++          return {};
++        }
++        char reply[3];
++        const auto count = recv(fd, reply, remaining.size(), 0);
++        if (count > 0) {
++          if (!remaining.starts_with(std::string_view {reply, static_cast<std::size_t>(count)})) {
++            return {};
++          }
++          remaining.remove_prefix(count);
++        } else if (count == 0 || (errno != EINTR && errno != EAGAIN && errno != EWOULDBLOCK)) {
++          return {};
++        }
++      }
++      if (!lease->alive()) {
++        return {};
++      }
++      lease->acknowledged = true;
++      return lease;
++    }
++
++    output_lease_t(const output_lease_t &) = delete;
++    output_lease_t &operator=(const output_lease_t &) = delete;
++
++    /**
++     * @brief Close the lease socket and allow the next client mode.
++     */
++    ~output_lease_t() {
++      if (socket_fd >= 0) {
++        // ShojiWM queues output removal before it closes its end of the lease.
++        if (acknowledged && shutdown(socket_fd, SHUT_WR) == 0) {
++          wait_for(socket_fd, POLLIN | POLLRDHUP, clock::now() + std::chrono::milliseconds {100});
++        }
++        close(socket_fd);
++      }
++      if (owns_output) {
++        in_use.store(false);
++      }
++    }
++
++    /**
++     * @brief Check that the compositor still holds the lease.
++     * @return False on EOF, unexpected data or a socket error.
++     */
++    bool alive() const {
++      pollfd event {socket_fd, POLLIN | POLLRDHUP, 0};
++      const auto result = poll(&event, 1, 0);
++      return result == 0 || (result < 0 && errno == EINTR);
++    }
++
++  private:
++    using clock = std::chrono::steady_clock;
++
++    output_lease_t() = default;
++
++    /**
++     * @brief Validate an output name before inserting it in a control command.
++     * @param name The configured output name.
++     * @return True for 1 to 64 ASCII letters, digits or hyphens.
++     */
++    static bool valid_name(std::string_view name) {
++      if (name.empty() || name.size() > 64) {
++        return false;
++      }
++      for (char c : name) {
++        const bool alphanumeric = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
++        if (!alphanumeric && c != '-') {
++          return false;
++        }
++      }
++      return true;
++    }
++
++    /**
++     * @brief Wait for a socket event within the shared handshake deadline.
++     * @param fd Lease socket.
++     * @param events Requested poll event.
++     * @param deadline End time for the complete handshake.
++     * @return True when the requested event occurred before timeout.
++     */
++    static bool wait_for(int fd, short events, clock::time_point deadline) {
++      pollfd event {fd, events, 0};
++      for (;;) {
++        const auto remaining = std::chrono::ceil<std::chrono::milliseconds>(deadline - clock::now());
++        if (remaining.count() <= 0) {
++          return false;
++        }
++        const auto result = poll(&event, 1, static_cast<int>(remaining.count()));
++        if (result >= 0 || errno != EINTR) {
++          return result > 0 && (event.revents & events);
++        }
++      }
++    }
++
++    inline static std::atomic_bool in_use {false};
++    int socket_fd {-1};
++    bool owns_output {false};
++    bool acknowledged {false};
++  };
++}  // namespace shojiwm
+diff --git a/src/rtsp.cpp b/src/rtsp.cpp
+index c7135dd..deb2f56 100644
+--- a/src/rtsp.cpp
++++ b/src/rtsp.cpp
+@@ -13,6 +13,7 @@ extern "C" {
+ #include <array>
+ #include <cctype>
+ #include <format>
++#include <mutex>
+ #include <set>
+ #include <unordered_map>
+ #include <utility>
+@@ -553,7 +554,10 @@ namespace rtsp_stream {
+
+       auto socket = std::move(next_socket);
+
+-      auto launch_session {launch_event.view(0s)};
++      auto launch_session = [&] {
++        std::lock_guard lock {launch_mutex};
++        return pending_launch;
++      }();
+       if (launch_session) {
+         // Associate the current RTSP session with this socket and start reading
+         socket->session = launch_session;
+@@ -591,26 +595,31 @@ namespace rtsp_stream {
+      * @note If the client does not begin streaming within the ping_timeout,
+      *       the session will be discarded.
+      * @param launch_session Streaming session information.
++     * @return True when the session was queued.
+      */
+-    void session_raise(std::shared_ptr<launch_session_t> launch_session) {
++    bool session_raise(std::shared_ptr<launch_session_t> launch_session) {
++      std::lock_guard lock {launch_mutex};
+       // If a launch event is still pending, don't overwrite it.
+-      if (launch_event.view(0s)) {
+-        return;
++      if (pending_launch) {
++        return false;
+       }
+
+       // Raise the new launch session to prepare for the RTSP handshake
+-      launch_event.raise(std::move(launch_session));
++      const auto id = launch_session->id;
++      pending_launch = std::move(launch_session);
+
+       // Arm the timer to expire this launch session if the client times out
+       raised_timer.expires_after(config::stream.ping_timeout);
+-      raised_timer.async_wait([this](const boost::system::error_code &ec) {
++      raised_timer.async_wait([this, id](const boost::system::error_code &ec) {
+         if (!ec) {
+-          auto discarded = launch_event.pop(0s);
+-          if (discarded) {
+-            BOOST_LOG(debug) << "Event timeout: "sv << discarded->unique_id;
++          std::lock_guard lock {launch_mutex};
++          if (pending_launch && pending_launch->id == id) {
++            BOOST_LOG(debug) << "Event timeout: "sv << pending_launch->unique_id;
++            clear_pending_launch();
+           }
+         }
+       });
++      return true;
+     }
+
+     /**
+@@ -618,19 +627,59 @@ namespace rtsp_stream {
+      * @param launch_session_id The ID of the session to clear.
+      */
+     void session_clear(uint32_t launch_session_id) {
++      std::lock_guard lock {launch_mutex};
+       // We currently only support a single pending RTSP session,
+       // so the ID should always match the one for that session.
+-      auto launch_session = launch_event.view(0s);
+-      if (launch_session) {
+-        if (launch_session->id != launch_session_id) {
+-          BOOST_LOG(error) << "Attempted to clear unexpected session: "sv << launch_session_id << " vs "sv << launch_session->id;
++      if (pending_launch) {
++        if (pending_launch->id != launch_session_id) {
++          BOOST_LOG(error) << "Attempted to clear unexpected session: "sv << launch_session_id << " vs "sv << pending_launch->id;
+         } else {
+-          raised_timer.cancel();
+-          launch_event.pop();
++          clear_pending_launch();
+         }
+       }
+     }
+
++#ifdef __linux__
++    /**
++     * @brief Discard an unclaimed lease after a failed or canceled launch.
++     * @param id Limit cleanup to one launch ID when specified.
++     * @param cert Limit cleanup to one paired client when specified.
++     */
++    void discard_output_launch(std::optional<uint32_t> id = {}, std::string_view cert = {}) {
++      std::lock_guard lock {launch_mutex};
++      if (pending_launch && pending_launch->output_lease && (!id || pending_launch->id == *id) && (cert.empty() || pending_launch->client_cert == cert)) {
++        clear_pending_launch();
++      }
++    }
++
++    /**
++     * @brief Transfer the pending lease to the stream and start its workers.
++     * @param config Negotiated stream configuration.
++     * @param launch Launch associated with the RTSP request.
++     * @param address Client address.
++     * @return RTSP status code.
++     */
++    int start_leased_stream(stream::config_t &config, launch_session_t &launch, const std::string &address) {
++      auto slots_lock = _session_slots.lock();
++      std::shared_ptr<stream::session_t> stream_session;
++      {
++        std::lock_guard lock {launch_mutex};
++        if (pending_launch.get() != &launch || !launch.output_lease || !launch.output_lease->alive() || !_session_slots->empty()) {
++          return 503;
++        }
++        stream_session = stream::session::alloc(config, launch);
++      }
++      if (stream::session::start(*stream_session, address)) {
++        session_clear(launch.id);
++        BOOST_LOG(error) << "Failed to start a streaming session"sv;
++        return 500;
++      }
++      _session_slots->emplace(std::move(stream_session));
++      BOOST_LOG(info) << "New streaming session started [active sessions: 1]"sv;
++      return 200;
++    }
++#endif
++
+     /**
+      * @brief Get the number of active sessions.
+      * @return Count of active sessions.
+@@ -640,8 +689,6 @@ namespace rtsp_stream {
+       return (int) _session_slots->size();
+     }
+
+-    safe::event_t<std::shared_ptr<launch_session_t>> launch_event;  ///< Launch event.
+-
+     /**
+      * @brief Clear launch sessions.
+      * @param all If true, clear all sessions. Otherwise, only clear timed out and stopped sessions.
+@@ -652,9 +699,18 @@ namespace rtsp_stream {
+     void clear(bool all = true) {
+       auto lg = _session_slots.lock();
+
++#ifdef __linux__
++      if (all) {
++        discard_output_launch();
++      }
++#endif
+       for (auto i = _session_slots->begin(); i != _session_slots->end();) {
+         auto &slot = *(*i);
+-        if (all || stream::session::state(slot) == stream::session::state_e::STOPPING) {
++        bool stop = all || stream::session::state(slot) == stream::session::state_e::STOPPING;
++#ifdef __linux__
++        stop = stop || stream::session::output_lease_lost(slot);
++#endif
++        if (stop) {
+           stream::session::stop(slot);
+           stream::session::join(slot);
+
+@@ -672,6 +728,9 @@ namespace rtsp_stream {
+      */
+     void clear_by_cert(std::string_view cert) {
+       auto lg = _session_slots.lock();
++#ifdef __linux__
++      discard_output_launch({}, cert);
++#endif
+       for (auto i = _session_slots->begin(); i != _session_slots->end();) {
+         auto &slot = *(*i);
+         if (stream::session::client_cert(slot) == cert) {
+@@ -726,9 +785,23 @@ namespace rtsp_stream {
+     }
+
+   private:
++    /**
++     * @brief Discard a pending launch while holding launch_mutex.
++     */
++    void clear_pending_launch() {
++      raised_timer.cancel();
++#ifdef __linux__
++      // An RTSP connection can still reference this launch after the deadline.
++      pending_launch->output_lease.reset();
++#endif
++      pending_launch.reset();
++    }
++
+     std::unordered_map<std::string_view, cmd_func_t> _map_cmd_cb;
+
+     sync_util::sync_t<std::set<std::shared_ptr<stream::session_t>>> _session_slots;
++    std::mutex launch_mutex;
++    std::shared_ptr<launch_session_t> pending_launch;
+
+     boost::asio::io_context io_context;
+     tcp::acceptor acceptor {io_context};
+@@ -742,8 +815,8 @@ namespace rtsp_stream {
+   /**
+    * @brief Queue a launch session until the RTSP client connects.
+    */
+-  void launch_session_raise(std::shared_ptr<launch_session_t> launch_session) {
+-    server.session_raise(std::move(launch_session));
++  bool launch_session_raise(std::shared_ptr<launch_session_t> launch_session) {
++    return server.session_raise(std::move(launch_session));
+   }
+
+   void launch_session_clear(uint32_t launch_session_id) {
+@@ -1072,6 +1145,13 @@ namespace rtsp_stream {
+    * @param req Parsed RTSP request being handled.
+    */
+   void cmd_announce(rtsp_server_t *server, tcp::socket &sock, launch_session_t &session, msg_t &&req) {
++#ifdef __linux__
++    auto drop_failed_lease = util::fail_guard([&] {
++      if (session.leased_output) {
++        server->discard_output_launch(session.id);
++      }
++    });
++#endif
+     OPTION_ITEM option {};
+
+     // I know these string literals will not be modified
+@@ -1299,6 +1379,15 @@ namespace rtsp_stream {
+       return;
+     }
+
++#ifdef __linux__
++    if (session.leased_output) {
++      const auto status = server->start_leased_stream(config, session, sock.remote_endpoint().address().to_string());
++      const char *status_message = status == 200 ? "OK" : (status == 503 ? "Output lease unavailable" : "Internal Server Error");
++      respond(sock, session, &option, status, status_message, req->sequenceNumber, {});
++      return;
++    }
++#endif
++
+     auto stream_session = stream::session::alloc(config, session);
+     server->insert(stream_session);
+
+diff --git a/src/rtsp.h b/src/rtsp.h
+index 8fa8dd6..a6408f3 100644
+--- a/src/rtsp.h
++++ b/src/rtsp.h
+@@ -11,6 +11,10 @@
+ #include "crypto.h"
+ #include "thread_safe.h"
+
++#ifdef __linux__
++  #include "platform/linux/output_lease.h"
++#endif
++
+ namespace rtsp_stream {
+   constexpr auto RTSP_SETUP_PORT = 21;  ///< GameStream base-port offset used for the RTSP setup listener.
+
+@@ -44,14 +48,19 @@ namespace rtsp_stream {
+     std::string rtsp_url_scheme;  ///< URL scheme selected by the RTSP SETUP flow.
+     uint32_t rtsp_iv_counter;  ///< Counter value mixed into encrypted RTSP IVs.
+     std::string client_cert;  ///< PEM certificate for the paired Moonlight client.
++#ifdef __linux__
++    bool leased_output {};  ///< True when this launch requires a ShojiWM output lease.
++    std::unique_ptr<shojiwm::output_lease_t> output_lease;  ///< Lease held until the stream takes ownership or setup expires.
++#endif
+   };
+
+   /**
+    * @brief Queue a launch session until the RTSP client connects.
+    *
+    * @param launch_session Session state prepared by the GameStream launch handler.
++   * @return True when the session was queued.
+    */
+-  void launch_session_raise(std::shared_ptr<launch_session_t> launch_session);
++  bool launch_session_raise(std::shared_ptr<launch_session_t> launch_session);
+
+   /**
+    * @brief Clear state for the specified launch session.
+diff --git a/src/stream.cpp b/src/stream.cpp
+index 1291c9c..1a2b815 100644
+--- a/src/stream.cpp
++++ b/src/stream.cpp
+@@ -551,6 +551,9 @@ namespace stream {
+     } control;  ///< Runtime state for the encrypted GameStream control channel.
+
+     std::uint32_t launch_session_id;  ///< RTSP launch-session ID associated with this stream.
++#ifdef __linux__
++    std::unique_ptr<shojiwm::output_lease_t> output_lease;  ///< Keeps the output alive until all stream workers exit.
++#endif
+     std::string client_cert;  ///< PEM certificate for the paired client owning the stream.
+     std::string input_session_id;  ///< Stable client identity used to retain input devices across resume.
+
+@@ -2257,8 +2260,20 @@ namespace stream {
+       }
+
+       BOOST_LOG(debug) << "Session ended"sv;
++#ifdef __linux__
++      if (session.output_lease) {
++        rtsp_stream::launch_session_clear(session.launch_session_id);
++        session.output_lease.reset();
++      }
++#endif
+     }
+
++#ifdef __linux__
++    bool output_lease_lost(const session_t &session) {
++      return session.output_lease && !session.output_lease->alive();
++    }
++#endif
++
+     /**
+      * @brief Start the audio, video, and control workers for a streaming session.
+      */
+@@ -2377,6 +2392,9 @@ namespace stream {
+       session->state.store(state_e::STOPPED, std::memory_order_relaxed);
+
+       session->mail = std::move(mail);
++#ifdef __linux__
++      session->output_lease = std::move(launch_session.output_lease);
++#endif
+
+       return session;
+     }
+diff --git a/src/stream.h b/src/stream.h
+index c0b0f96..030999b 100644
+--- a/src/stream.h
++++ b/src/stream.h
+@@ -87,6 +87,14 @@ namespace stream {
+      * @return Current lifecycle state for the stream session.
+      */
+     state_e state(session_t &session);
++#ifdef __linux__
++    /**
++     * @brief Check whether the session's output lease disconnected.
++     * @param session Stream that can own an output lease.
++     * @return True when the stream owns a lease and the socket closed or failed.
++     */
++    bool output_lease_lost(const session_t &session);
++#endif
+     /**
+      * @brief Return the paired client certificate for a stream session.
+      *

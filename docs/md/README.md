@@ -152,6 +152,8 @@ This folder records the intent of this configuration: the purpose, the design de
 
 Each intent file gets one line here: a link and a short description.
 
+- [moonlight.md](moonlight.md): the lifetime and capture of the streaming display.
+
 - [vault.md](vault.md): emergency access to the encrypted personal database.
 
 - [dns.md](dns.md): the Cloudflare zones of the house and the reconciler that follows the WAN address.
