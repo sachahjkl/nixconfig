@@ -11,6 +11,7 @@ lib.systems.nixosSystem "house-desktop" {
     ...
   }: let
     satellite = inputs.xwayland-satellite.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    streamOutput = "MOONLIGHT-1";
     steamDensity = builtins.toJSON (lib.foldl' lib.max 1.0 (map (monitor: monitor.scale) config.display.monitors));
     rexDisplayDirectory = "rex-display";
     displayVariables = ["DISPLAY" "WAYLAND_DISPLAY" "XAUTHORITY"];
@@ -158,7 +159,7 @@ lib.systems.nixosSystem "house-desktop" {
     gaming.streaming.sunshine = {
       enable = true;
       autoStart = false;
-      cudaSupport = true;
+      virtualOutput = streamOutput;
     };
     programs.corectrl.enable = true;
 
@@ -178,6 +179,18 @@ lib.systems.nixosSystem "house-desktop" {
         environment = {
           SHOJI_XWAYLAND_SATELLITE_PATH = lib.getExe satellite;
           XWAYLAND_SATELLITE_CLIENT_SCALE = "steam:${steamDensity}";
+          PARAVENT_VIRTUAL_OUTPUTS = builtins.toJSON {
+            ${streamOutput}.rules =
+              (map (appId: {
+                inherit appId;
+                title = "Steam Big Picture Mode";
+              }) ["steam" "steamwebhelper" "com.valvesoftware.steam"])
+              ++ [{appId = "steam_app_*";}]
+              ++ (map (appId: {
+                inherit appId;
+                fullscreen = true;
+              }) ["gamescope" "com.valvesoftware.gamescope"]);
+          };
         };
         checkout = "${config.homeDirectory}/Projects/paravent";
       };

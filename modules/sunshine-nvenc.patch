@@ -1,0 +1,8 @@
+--- a/src/video.cpp
++++ b/src/video.cpp
+@@ -3343,4 +3343,5 @@
+       if (chosen_encoder == nullptr) {
+         BOOST_LOG(error) << "Couldn't find any working encoder matching ["sv << config::video.encoder << ']';
++        return -1;
+       }
+     }
