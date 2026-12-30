@@ -28,6 +28,8 @@ This folder records the intent of this configuration: the purpose, the design de
   Tailscale daemon through its CLI so the Mac keeps one network identity.
   Use the laptop's SOPS-managed `far-from-home` identity for SSH to inventory
   hosts. Keep the Mac's Ed25519 key local and the shared admin list unchanged.
+  Skip standard window transitions so new windows respond immediately.
+  Use the scale effect because the Dock requires a minimize effect.
   Use Switchblade as the launcher. Keep Spotlight's shortcut available
   and let the user choose the Switchblade shortcut during setup.
   Install the signed Apple Silicon releases of Hex, OpenCode, Switchblade and Stremio

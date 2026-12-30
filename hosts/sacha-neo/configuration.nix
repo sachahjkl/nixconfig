@@ -1,7 +1,16 @@
 {pkgs, ...}: {
   nixpkgs.hostPlatform = "aarch64-darwin";
-  system.stateVersion = 7;
-  system.primaryUser = "sacha";
+  system = {
+    stateVersion = 7;
+    primaryUser = "sacha";
+    defaults = {
+      NSGlobalDomain = {
+        NSAutomaticWindowAnimationsEnabled = false;
+        NSWindowResizeTime = 0.001;
+      };
+      dock.mineffect = "scale";
+    };
+  };
   users.users.sacha.home = "/Users/sacha";
 
   networking = {
