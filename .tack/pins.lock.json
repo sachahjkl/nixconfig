@@ -323,9 +323,9 @@
     "type": "github",
     "owner": "sachahjkl",
     "repo": "paravent",
-    "rev": "ba220d425189bff49058312008dde2982a5957d0",
-    "narHash": "sha256-vKiEEIYhtbrVFX68kdtNOec14M5F2KCcbb2z7seMouM=",
-    "lastModified": 1798049888,
+    "rev": "3629f0c5ebe79222c66eaaba07b241043c22f498",
+    "narHash": "sha256-DlGpfHOj+MdTf4o/2/rBMjdUPrYJdHZX9vPgt2/nlbs=",
+    "lastModified": 1798669651,
     "public": true
   },
   "plume": {
@@ -356,9 +356,9 @@
     "type": "github",
     "owner": "sachahjkl",
     "repo": "ShojiWM",
-    "rev": "705719a52296dc115c1df101f0a44099032efec0",
-    "narHash": "sha256-8SNn+ywxeRH0TChVQECtf0UAa1eHj4eJ6wSy6+qPvY0=",
-    "lastModified": 1798039552,
+    "rev": "fc31a1676ad0404023b29433bd29211f606abc1b",
+    "narHash": "sha256-SS+RAD82LUnFkqgxu8h6TTYbwUQNxAI6DWby0EE5vBk=",
+    "lastModified": 1798669625,
     "public": true
   },
   "skills": {
