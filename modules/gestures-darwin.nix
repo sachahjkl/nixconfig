@@ -27,14 +27,16 @@
       checkForUpdates = false;
       launchAtLogin = false;
     };
-    bindings = map (direction: {
-      gesture = "swipe.4.${direction}";
-      action = {
-        type = "keyboardShortcut";
-        modifiers = ["cmd"];
-        key = "tab";
-      };
-    }) ["left" "right"];
+    bindings = [
+      {
+        gesture = "swipe.4.right";
+        action.type = "previousWindow";
+      }
+      {
+        gesture = "swipe.4.left";
+        action.type = "nextWindow";
+      }
+    ];
   });
   start = pkgs.writeShellScript "start-opengestures" ''
     set -eu
