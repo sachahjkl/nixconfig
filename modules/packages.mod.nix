@@ -1,14 +1,19 @@
 {self, ...}: {
   flake.darwinModules.packages = {pkgs, ...}: {
-    imports = [./stremio-darwin.nix ./prism-darwin.nix];
+    imports = [./stremio-darwin.nix ./prism-darwin.nix ./brave-updates-darwin.nix];
     environment.systemPackages = [
       pkgs.fastfetch
       pkgs.stats
       pkgs.tutanota-desktop
+      (pkgs.callPackage ./anydrag-darwin.nix {})
       (pkgs.callPackage ./horizon-darwin.nix {})
       (pkgs.callPackage ./moonlight-darwin.nix {})
       (pkgs.callPackage ./switchblade-darwin.nix {})
     ];
+    launchd.user.agents.anydrag.serviceConfig = {
+      ProgramArguments = ["/usr/bin/open" "-g" "/Applications/Nix Apps/AnyDrag.app"];
+      RunAtLoad = true;
+    };
     launchd.user.agents.stats.serviceConfig = {
       ProgramArguments = ["/usr/bin/open" "-g" "${pkgs.stats}/Applications/Stats.app"];
       RunAtLoad = true;

@@ -19,7 +19,10 @@ This folder records the intent of this configuration: the purpose, the design de
   on the local network where Quad9 refused queries or timed out.
   Accept SSH logins for sacha with the shared admin keys from Tailscale
   address ranges. Keep the Mac's outgoing key separate from the admin list.
-  Install Brave Origin and KeePassXC from the pinned Nixpkgs. Run Syncthing
+  Install Brave Origin and KeePassXC from the pinned Nixpkgs. Brave resets
+  its Sparkle preferences on launch. Provide a user profile that enforces
+  the two updater settings for Finder, Dock and link launches alike.
+  Leave component and extension updates enabled. Run Syncthing
   as the logged-in user, with a loopback GUI and direct Tailscale connections.
   Pair only with homelab for the personal KeePassXC folder. Do not share
   ProjectSecrets with the Mac. SOPS uses the user's age key outside the store.
@@ -36,6 +39,8 @@ This folder records the intent of this configuration: the purpose, the design de
   Use the scale effect because the Dock requires a minimize effect.
   Let macOS manage windows, Spaces and the menu bar. Separate overlays
   did not track native window decorations reliably.
+  Use AnyDrag for Option-drag without changing the window layout. Start
+  the installed app so Accessibility points to a stable location.
   Start Stats and KeePassXC at login. Leave Auto-Type permissions, entry
   matching and Tuta sign-in to the user.
   Pin the Horizon launcher for Apple Silicon. Let it manage game versions
