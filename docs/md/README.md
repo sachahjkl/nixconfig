@@ -34,15 +34,10 @@ This folder records the intent of this configuration: the purpose, the design de
   hosts. Keep the Mac's Ed25519 key local and the shared admin list unchanged.
   Skip standard window transitions so new windows respond immediately.
   Use the scale effect because the Dock requires a minimize effect.
-  Keep application menus and status icons in the native menu bar. Use a
-  separate bottom bar for occupied AeroSpace workspaces and system status.
-  Follow native window corners with a single focus border. Square overlays
-  leave gaps around rounded corners and duplicate application title bars.
-  Reserve 22 points below the layout for the status bar.
-  Use virtual workspaces to skip Space transitions. Reserve Option for
-  French punctuation by adding Control to window shortcuts.
-  Start Stats and KeePassXC at login. Keep KeePassXC floating for use across
-  apps. Leave Auto-Type permissions, entry matching and Tuta sign-in to the user.
+  Let macOS manage windows, Spaces and the menu bar. Separate overlays
+  did not track native window decorations reliably.
+  Start Stats and KeePassXC at login. Leave Auto-Type permissions, entry
+  matching and Tuta sign-in to the user.
   Use Switchblade as the launcher. Keep Spotlight's shortcut available
   and let the user choose the Switchblade shortcut during setup.
   Install the signed Apple Silicon releases of Hex, OpenCode, Switchblade and Stremio

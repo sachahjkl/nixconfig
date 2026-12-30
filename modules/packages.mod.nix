@@ -3,8 +3,14 @@
     imports = [./stremio-darwin.nix];
     environment.systemPackages = [
       pkgs.fastfetch
+      pkgs.stats
+      pkgs.tutanota-desktop
       (pkgs.callPackage ./switchblade-darwin.nix {})
     ];
+    launchd.user.agents.stats.serviceConfig = {
+      ProgramArguments = ["/usr/bin/open" "-g" "${pkgs.stats}/Applications/Stats.app"];
+      RunAtLoad = true;
+    };
   };
 
   flake.nixosModules.packages = {
