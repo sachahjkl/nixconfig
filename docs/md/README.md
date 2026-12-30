@@ -30,6 +30,12 @@ This folder records the intent of this configuration: the purpose, the design de
   hosts. Keep the Mac's Ed25519 key local and the shared admin list unchanged.
   Skip standard window transitions so new windows respond immediately.
   Use the scale effect because the Dock requires a minimize effect.
+  Keep the native menu bar for application menus and status items. AeroSpace
+  shows the focused workspace there. Use its virtual workspaces to skip
+  Space transitions. Reserve Option for French punctuation by adding Control
+  to window shortcuts. JankyBorders marks focus without a title bar.
+  Start Stats and KeePassXC at login. Keep KeePassXC floating for use across
+  apps. Leave Auto-Type permissions, entry matching and Tuta sign-in to the user.
   Use Switchblade as the launcher. Keep Spotlight's shortcut available
   and let the user choose the Switchblade shortcut during setup.
   Install the signed Apple Silicon releases of Hex, OpenCode, Switchblade and Stremio

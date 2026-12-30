@@ -26,6 +26,16 @@ _: {
     '';
   in {
     environment.systemPackages = [pkgs.keepassxc];
+    launchd.user.agents.keepassxc.serviceConfig = {
+      ProgramArguments = [
+        "/usr/bin/open"
+        "-gj"
+        "${pkgs.keepassxc}/Applications/KeePassXC.app"
+        "--args"
+        "--minimized"
+      ];
+      RunAtLoad = true;
+    };
     system.build.keepassBrowser = install;
     system.activationScripts.postActivation.text = lib.mkAfter ''
       /usr/bin/sudo -H -u ${lib.escapeShellArg config.system.primaryUser} -- ${install}

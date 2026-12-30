@@ -14,6 +14,7 @@
       self.darwinModules.keepassSync
       self.darwinModules.keepassBrowser
       self.darwinModules.rex
+      self.darwinModules.desktop
       self.darwinModules.hex
       self.darwinModules.opencode
       {
