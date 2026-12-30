@@ -28,7 +28,12 @@ in {
       enable = true;
       inherit shellAliases;
       interactiveShellInit =
-        interactive pkgs
+        ''
+          if not contains -- /run/current-system/sw/bin $PATH
+            set -gx PATH $PATH /run/current-system/sw/bin
+          end
+        ''
+        + interactive pkgs
         + ''
           ${lib.getExe pkgs.fzf} --fish | source
           ${lib.getExe pkgs.zoxide} init fish --cmd cd | source

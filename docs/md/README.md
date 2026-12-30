@@ -52,6 +52,9 @@ This folder records the intent of this configuration: the purpose, the design de
   backend and the ProjectSecrets plugin do not belong on this Mac.
   Start Fish for interactive login terminals. Keep zsh as the macOS login
   shell so scripts and remote commands keep their existing shell semantics.
+  An interactive shell can inherit the nix-darwin initialization flag with
+  a shortened PATH. Restore the system bin directory before loading fzf,
+  which looks up its own executable even when invoked by absolute path.
   Share the laptop's Vi bindings, aliases and Carapace completions. Use
   Starship for interactive Fish prompts. Keep Fastfetch available on demand
   with the native macOS logo.
