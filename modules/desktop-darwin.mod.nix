@@ -25,15 +25,11 @@ _: {
     };
     services.jankyborders = {
       enable = true;
-      package = pkgs.jankyborders.overrideAttrs (old: {
-        patches = (old.patches or []) ++ [./jankyborders-titles.patch];
-        NIX_LDFLAGS = "-framework CoreText";
-      });
-      style = "square";
+      style = "round";
       width = 2.0;
       hidpi = true;
       active_color = "0xff4c7899";
-      inactive_color = "0xff333333";
+      inactive_color = "0x00000000";
     };
     services.aerospace = {
       enable = true;
@@ -45,12 +41,12 @@ _: {
         gaps = {
           inner = {
             horizontal = 4;
-            vertical = 22;
+            vertical = 4;
           };
           outer = {
             left = 2;
             right = 2;
-            top = 20;
+            top = 2;
             bottom = 24;
           };
         };
