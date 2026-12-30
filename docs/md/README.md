@@ -53,8 +53,9 @@ This folder records the intent of this configuration: the purpose, the design de
   Use the upstream macOS bundles of Prism and Moonlight to preserve their
   signatures. Moonlight connects to Sunshine on house-desktop. Keep Sunshine
   on demand and persist its identity and paired clients across reboots.
-  Use Switchblade as the launcher. Keep Spotlight's shortcut available
-  and let the user choose the Switchblade shortcut during setup.
+  Start Switchblade with a user launch agent so its shortcut works after
+  login. Leave shortcut selection to the user. Keep the app's own login
+  item off to avoid two launch requests.
   Install the signed Apple Silicon releases of Hex, OpenCode, Switchblade and Stremio
   through Nix. Keep Stremio's disk image intact in the store. Copy the app
   into the user's Applications folder with ditto because the store drops
