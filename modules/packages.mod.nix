@@ -1,6 +1,11 @@
 {self, ...}: {
   flake.darwinModules.packages = {pkgs, ...}: {
-    imports = [./stremio-darwin.nix ./prism-darwin.nix ./brave-updates-darwin.nix];
+    imports = [
+      ./stremio-darwin.nix
+      ./prism-darwin.nix
+      ./brave-updates-darwin.nix
+      ./gestures-darwin.nix
+    ];
     environment.systemPackages = [
       pkgs.fastfetch
       pkgs.stats
