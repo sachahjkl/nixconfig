@@ -17,6 +17,8 @@
     hostName = "sacha-neo";
     localHostName = "sacha-neo";
     computerName = "sacha-neo";
+    knownNetworkServices = ["Wi-Fi"];
+    dns = ["1.1.1.1" "1.0.0.1"];
   };
 
   environment = {
