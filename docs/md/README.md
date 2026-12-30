@@ -13,6 +13,8 @@ This folder records the intent of this configuration: the purpose, the design de
 - **sacha-neo.** Keep the Apple Silicon Mac in `darwinConfigurations` so the
   Linux package and deployment outputs stay Linux-only. Determinate manages
   Nix; nix-darwin manages Git, Tailscale and the existing macOS account.
+  Use Touch ID for local sudo prompts. Require approval for each new sudo
+  session because a system built from the user's checkout runs code as root.
   Use Cloudflare's public resolvers on Wi-Fi. Both answered consistently
   on the local network where Quad9 refused queries or timed out.
   Accept SSH logins for sacha with the shared admin keys from Tailscale

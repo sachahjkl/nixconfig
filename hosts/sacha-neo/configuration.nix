@@ -12,6 +12,7 @@
     };
   };
   users.users.sacha.home = "/Users/sacha";
+  security.pam.services.sudo_local.touchIdAuth = true;
 
   networking = {
     hostName = "sacha-neo";
