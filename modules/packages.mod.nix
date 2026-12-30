@@ -5,6 +5,7 @@
       pkgs.fastfetch
       pkgs.stats
       pkgs.tutanota-desktop
+      (pkgs.callPackage ./horizon-darwin.nix {})
       (pkgs.callPackage ./switchblade-darwin.nix {})
     ];
     launchd.user.agents.stats.serviceConfig = {

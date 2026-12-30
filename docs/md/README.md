@@ -38,6 +38,9 @@ This folder records the intent of this configuration: the purpose, the design de
   did not track native window decorations reliably.
   Start Stats and KeePassXC at login. Leave Auto-Type permissions, entry
   matching and Tuta sign-in to the user.
+  Pin the Horizon launcher for Apple Silicon. Let it manage game versions
+  and prepare resources from the user's Minecraft Java Edition account.
+  Keep worlds and account data outside the Nix store.
   Use Switchblade as the launcher. Keep Spotlight's shortcut available
   and let the user choose the Switchblade shortcut during setup.
   Install the signed Apple Silicon releases of Hex, OpenCode, Switchblade and Stremio
