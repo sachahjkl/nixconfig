@@ -17,6 +17,7 @@ _: {
       ln -s ${pkgs.aerospace}/bin "$out/bin"
     '';
   in {
+    imports = [./status-bar-darwin.nix];
     environment.systemPackages = [pkgs.stats pkgs.tutanota-desktop];
     launchd.user.agents.stats.serviceConfig = {
       ProgramArguments = ["/usr/bin/open" "-g" "${pkgs.stats}/Applications/Stats.app"];
@@ -24,10 +25,15 @@ _: {
     };
     services.jankyborders = {
       enable = true;
+      package = pkgs.jankyborders.overrideAttrs (old: {
+        patches = (old.patches or []) ++ [./jankyborders-titles.patch];
+        NIX_LDFLAGS = "-framework CoreText";
+      });
+      style = "square";
       width = 2.0;
       hidpi = true;
       active_color = "0xff4c7899";
-      inactive_color = "0x00000000";
+      inactive_color = "0xff333333";
     };
     services.aerospace = {
       enable = true;
@@ -39,13 +45,13 @@ _: {
         gaps = {
           inner = {
             horizontal = 4;
-            vertical = 4;
+            vertical = 22;
           };
           outer = {
             left = 2;
             right = 2;
-            top = 2;
-            bottom = 2;
+            top = 20;
+            bottom = 24;
           };
         };
         on-window-detected = [

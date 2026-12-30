@@ -34,10 +34,15 @@ This folder records the intent of this configuration: the purpose, the design de
   hosts. Keep the Mac's Ed25519 key local and the shared admin list unchanged.
   Skip standard window transitions so new windows respond immediately.
   Use the scale effect because the Dock requires a minimize effect.
-  Keep the native menu bar for application menus and status items. AeroSpace
-  shows the focused workspace there. Use its virtual workspaces to skip
-  Space transitions. Reserve Option for French punctuation by adding Control
-  to window shortcuts. JankyBorders marks focus without a title bar.
+  Keep application menus and status icons in the native menu bar. Use a
+  separate bottom bar for occupied AeroSpace workspaces and system status.
+  Match the [i3 reference](https://i3wm.org/docs/two_terminals.png) with
+  square borders and title strips. Draw the process name in the existing
+  JankyBorders surface to avoid screen recording access and polling titles.
+  Leave native window controls intact. Reserve 18 points above each tile
+  for its strip and 22 below the layout for the status bar.
+  Use virtual workspaces to skip Space transitions. Reserve Option for
+  French punctuation by adding Control to window shortcuts.
   Start Stats and KeePassXC at login. Keep KeePassXC floating for use across
   apps. Leave Auto-Type permissions, entry matching and Tuta sign-in to the user.
   Use Switchblade as the launcher. Keep Spotlight's shortcut available
