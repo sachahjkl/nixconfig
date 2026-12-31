@@ -8,6 +8,69 @@ _: {
   }: let
     cfg = config.gaming;
     sunshine = cfg.streaming.sunshine;
+    steamStream = pkgs.writeShellApplication {
+      name = "steam-stream";
+      runtimeInputs = [pkgs.coreutils pkgs.gnugrep pkgs.procps pkgs.systemd];
+      text = ''
+        unit="steam-virtual-display.service"
+        steam=/run/current-system/sw/bin/steam
+        gamescope=/run/current-system/sw/bin/gamescope
+
+        # Steam forwards launch requests to the existing client, including its display.
+        close_idle_client() {
+          local pid owned=false
+          [[ -r "$HOME/.steam/steam.pid" ]] || return 0
+          read -r pid < "$HOME/.steam/steam.pid" || return 0
+          [[ "$pid" =~ ^[0-9]+$ && -r /proc/$pid/comm ]] || return 0
+          [[ "$(<"/proc/$pid/comm")" == steam ]] || return 0
+          if grep -Fq "/$unit" "/proc/$pid/cgroup"; then
+            owned=true
+          elif [[ $1 == stop ]]; then
+            return 0
+          fi
+          if pgrep -u "$UID" -x reaper >/dev/null; then
+            # Reattach to a game that survived a disconnect.
+            if "$owned"; then exit 0; fi
+            echo "Steam is running a game. Leave it on its current display." >&2
+            return 1
+          fi
+          timeout 20 "$steam" -shutdown
+          timeout 20 tail --pid="$pid" -f /dev/null
+          if "$owned" && systemctl --user is-active --quiet "$unit"; then
+            systemctl --user stop "$unit"
+          fi
+        }
+
+        case "''${1:-}" in
+          stop)
+            close_idle_client stop
+            exit 0
+            ;;
+          start)
+            width=''${SUNSHINE_CLIENT_WIDTH:?}
+            height=''${SUNSHINE_CLIENT_HEIGHT:?}
+            fps=''${SUNSHINE_CLIENT_FPS:?}
+            for value in "$width" "$height" "$fps"; do
+              [[ "$value" =~ ^[1-9][0-9]{0,4}$ ]] || exit 1
+            done
+            (( width <= 16384 && height <= 16384 && fps <= 1000 )) || exit 1
+            ;;
+          *) exit 2 ;;
+        esac
+
+        [[ -x "$steam" && -x "$gamescope" ]] || exit 1
+        close_idle_client start
+        if systemctl --user is-active --quiet "$unit"; then
+          echo "The previous Gamescope session has not stopped." >&2
+          exit 1
+        fi
+        exec systemd-run --user --collect --unit="$unit" --property=Type=exec \
+          --property=PartOf=graphical-session.target \
+          "$gamescope" --backend wayland -f -e -S fit \
+          -w "$width" -h "$height" -W "$width" -H "$height" -r "$fps" \
+          -- "$steam" -gamepadui
+      '';
+    };
     cudaSunshine = pkgs.sunshine.override {
       cudaSupport = true;
       inherit (pkgs) cudaPackages;
@@ -119,11 +182,10 @@ _: {
             {
               name = "Steam Big Picture";
               image-path = "steam.png";
-              detached = ["${pkgs.util-linux}/bin/setsid steam steam://open/bigpicture"];
               prep-cmd = [
                 {
-                  do = "";
-                  undo = "${pkgs.util-linux}/bin/setsid steam steam://close/bigpicture";
+                  do = "${lib.getExe steamStream} start";
+                  undo = "${lib.getExe steamStream} stop";
                 }
               ];
             }

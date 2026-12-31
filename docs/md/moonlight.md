@@ -17,5 +17,18 @@ cannot start NVENC, report the failure instead of encoding games on the CPU.
 
 Keep the desktop and Steam entries. The old low-resolution entry ran xrandr
 on a physical connector. Both entries now take their mode from Moonlight.
+
+Window placement alone cannot change a game's list of monitors. Outer Wilds
+kept a 3840 × 2160 child surface in a smaller X11 window. Start the Steam
+client inside Gamescope so each game inherits one display at the client mode.
+Keep Gamescope separate from the desktop X server. Use fit scaling for games
+that keep a different aspect ratio.
+
+Steam forwards commands to the first client. Close an idle client gracefully
+before starting the isolated one. Refuse to replace an active game. Run the
+client in a named user unit so ending a stream cannot close a different Steam
+client. A network disconnect keeps the game alive. A resumed game keeps its
+original display mode until the user quits the application in Moonlight.
+
 Leave pairing data in the user's Sunshine directory. Keep Sunshine on demand.
 It inherits the Wayland and control socket names from the ShojiWM session.
