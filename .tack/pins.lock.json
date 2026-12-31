@@ -374,9 +374,9 @@
     "type": "git",
     "url": "https://github.com/sachahjkl/socle",
     "ref": "HEAD",
-    "rev": "4064cc66ee47a7e435aebf99ad0a38d8adfeaa4a",
-    "narHash": "sha256-x9KcK0JYPI9/cckWWY2PgwY3Jv3IMyaqpeGciZ2lBF0=",
-    "lastModified": 1798696151
+    "rev": "0db1ecd355b987e64910f040baf8f7d72b749f21",
+    "narHash": "sha256-1jlu8F1NS+SpbJwNgebYF8+yM95PDSTloqSSvEDE97w=",
+    "lastModified": 1798718671
   },
   "sops-nix": {
     "type": "github",
