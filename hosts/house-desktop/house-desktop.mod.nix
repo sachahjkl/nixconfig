@@ -34,6 +34,7 @@ lib.systems.nixosSystem "house-desktop" {
     persist.user.directories = [
       ".config/sunshine"
       ".local/share/stremio"
+      ".var/app/org.vinegarhq.Sober"
     ];
     systemd = {
       user.services.rex-display = {
@@ -152,14 +153,17 @@ lib.systems.nixosSystem "house-desktop" {
     rex.server.enable = true;
     users.users.${config.userName}.uid = 1000;
 
-    gaming.steam.gamescopeSession.enable = true;
+    gaming = {
+      heroic.enable = true;
+      steam.gamescopeSession.enable = true;
+      streaming.sunshine = {
+        enable = true;
+        autoStart = false;
+        virtualOutput = streamOutput;
+      };
+    };
     programs.steam.package = pkgs.steam.override {
       extraEnv.STEAM_FORCE_DESKTOPUI_SCALING = steamDensity;
-    };
-    gaming.streaming.sunshine = {
-      enable = true;
-      autoStart = false;
-      virtualOutput = streamOutput;
     };
     programs.corectrl.enable = true;
 
