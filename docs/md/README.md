@@ -46,6 +46,10 @@ This folder records the intent of this configuration: the purpose, the design de
   and focus the selected window only when the fingers lift.
   Start Stats and KeePassXC at login. Leave Auto-Type permissions, entry
   matching and Tuta sign-in to the user.
+  Use the signed KeePassium bundle for macOS Password AutoFill. Keep
+  KeePassXC for Brave Origin because Safari's AutoFill popup does not
+  cover Brave. Both apps can use the same local KDBX file. Leave file
+  selection, unlocking and AutoFill approval to the user.
   Pin the Horizon launcher for Apple Silicon. Let it manage game versions
   and prepare resources from the user's Minecraft Java Edition account.
   Keep worlds and account data outside the Nix store.

@@ -25,7 +25,10 @@ _: {
       ${pkgs.coreutils}/bin/ln -sfnT ${browser.source} "$manifest"
     '';
   in {
-    environment.systemPackages = [pkgs.keepassxc];
+    environment.systemPackages = [
+      pkgs.keepassxc
+      (pkgs.callPackage ./keepassium-darwin.nix {})
+    ];
     launchd.user.agents.keepassxc.serviceConfig = {
       ProgramArguments = [
         "/usr/bin/open"
