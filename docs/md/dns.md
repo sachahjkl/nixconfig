@@ -18,6 +18,9 @@ Cloudflare holds the zones of the house. `modules/cloudflare-dns.mod.nix` makes 
 
 ## Subtleties
 
+- **Tower keeps its GitHub Pages origin.** Cloudflare must proxy the CNAME to redirect visitors to `froment.software/tower/`.
+  The website sends `X-Froment-Pages: origin` to read public files without a redirect. A DNS-only record skips the rule.
+
 - **A failed read stops the push.** The reconciler fetches the address before it applies a plan. A timeout or an answer that is not an IPv4 address exits non-zero, so no record changes with an unknown address.
 - **The IPv4 address of workhorse is declared.** OVH keeps the DHCP lease of the RISE-2 per MAC address, so `inventory.nix` holds the value once and the reconciler writes it as a fixed record.
 - **The reconciler and Traefik use different tokens.** The reconciler reads `cloudflare.dns` from `secrets/shared.yaml`; Traefik reads `cloudflare/traefik-dns` for the ACME DNS-01 challenge.
