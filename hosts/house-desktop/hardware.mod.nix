@@ -38,6 +38,7 @@
       ];
 
       facter.reportPath = ./report.json;
+      facter.detected.dhcp.enable = false;
     };
 
     boot = {

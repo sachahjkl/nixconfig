@@ -30,5 +30,10 @@ client in a named user unit so ending a stream cannot close a different Steam
 client. A network disconnect keeps the game alive. A resumed game keeps its
 original display mode until the user quits the application in Moonlight.
 
+Let NetworkManager alone obtain DHCP leases on house-desktop. Prefer Ethernet
+when both Ethernet and Wi-Fi serve the LAN. Facter DHCP started a second client,
+dhcpcd, which displaced the wired LAN route. Wi-Fi roaming then interrupted the
+stream.
+
 Leave pairing data in the user's Sunshine directory. Keep Sunshine on demand.
 It inherits the Wayland and control socket names from the ShojiWM session.
