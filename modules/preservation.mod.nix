@@ -2,9 +2,13 @@ _: {
   flake.nixosModules.preservation = {
     config,
     lib,
+    pkgs,
     ...
   }: let
     user = config.userName;
+    persistentRoot = toString config.persist.persistentStoragePath;
+    tmpDisk = "${persistentRoot}/tmp-disk";
+    tmpRetired = "${persistentRoot}/tmp-retired";
   in {
     options.persist = {
       enable =
@@ -24,6 +28,8 @@ _: {
         // {
           default = true;
         };
+
+      tmpDisk.deferCleanup = lib.mkEnableOption "deferring cleanup of the previous boot's temporary files";
 
       system = {
         directories = lib.mkOption {
@@ -129,16 +135,43 @@ _: {
       }
 
       (lib.mkIf config.persist.tmpDisk.enable {
-        # /tmp is on the persistent disk, not on the tmpfs root: builds and
-        # agents write gigabytes there, which the root would hold in memory
-        # until it is full. The folder of the disk is emptied at each boot, as
-        # a tmpfs is, and systemd-tmpfiles removes what is older than 10 days.
+        # Builds need more space than the root tmpfs provides.
         fileSystems."/tmp" = {
-          device = "${toString config.persist.persistentStoragePath}/tmp-disk";
+          device = tmpDisk;
           fsType = "none";
-          options = ["bind" "x-systemd.requires-mounts-for=${toString config.persist.persistentStoragePath}"];
+          options = ["bind" "x-systemd.requires-mounts-for=${persistentRoot}"];
         };
-        boot.tmp.cleanOnBoot = true;
+        boot.tmp.cleanOnBoot = !config.persist.tmpDisk.deferCleanup;
+      })
+
+      (lib.mkIf (config.persist.tmpDisk.enable && config.persist.tmpDisk.deferCleanup) {
+        systemd.services.prepare-tmp-disk = {
+          description = "Prepare the temporary directory on the persistent disk";
+          requiredBy = ["tmp.mount"];
+          before = ["tmp.mount"];
+          restartIfChanged = false;
+          unitConfig = {
+            DefaultDependencies = false;
+            RequiresMountsFor = [persistentRoot];
+            ConditionPathIsMountPoint = "!/tmp";
+          };
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+          };
+          path = [pkgs.coreutils];
+          script = ''
+            source=${lib.escapeShellArg tmpDisk}
+            retired=${lib.escapeShellArg tmpRetired}
+            test ! -L "$retired"
+            install -d -o root -g root -m 0700 -- "$retired"
+            if [[ -e "$source" || -L "$source" ]]; then
+              mv -T --no-copy -- "$source" "$retired/''${INVOCATION_ID:?}"
+            fi
+            install -d -o root -g root -m 1777 -- "$source"
+          '';
+        };
+        systemd.tmpfiles.rules = ["d ${tmpRetired} 0700 root root 0"];
       })
     ]);
   };

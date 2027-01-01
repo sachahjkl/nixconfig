@@ -31,6 +31,7 @@ lib.systems.nixosSystem "house-desktop" {
     ];
 
     environment.systemPackages = [pkgs.stremio-linux-shell];
+    persist.tmpDisk.deferCleanup = true;
     persist.user.directories = [
       ".config/sunshine"
       ".local/share/stremio"
